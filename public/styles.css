@@ -3526,3 +3526,11 @@ button.cfg-item:focus-visible { outline: none; box-shadow: var(--ring); }
 }
 .sc-select:hover { border-color: var(--border-3); }
 .sc-select:focus { outline: none; border-color: var(--inverse); }
+/* A control-level caveat: this choice may not apply, and why. Sits under the
+   chips it qualifies rather than in a global banner, so it is read at the
+   moment the choice is made. */
+.sc-note {
+  flex-basis: 100%; margin: 2px 0 0;
+  font-size: 12px; line-height: 16px; letter-spacing: .02em;
+  color: var(--text-3);
+}

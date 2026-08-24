@@ -4167,7 +4167,12 @@
       <p class="sc-topic">${esc(st.brief || "Static ads")}</p>
       <div class="sc-secs">
         ${section("image", "Template", studioChips(it.id, "skin", skin, st.skin.options))}
-        ${section("table", "Size", studioChips(it.id, "aspect", aspect, st.aspect.options))}
+        ${section("table", "Size", studioChips(it.id, "aspect", aspect, st.aspect.options)
+          // Renders carrying reference images go to the model's edit endpoint,
+          // where most models take the shape from the reference and ignore this
+          // choice. The spec says when that applies; hiding it would leave a
+          // control that looks live and does nothing.
+          + (st.aspect.caveat ? `<p class="sc-note">${esc(st.aspect.caveat)}</p>` : ""))}
         ${section("hash", "How many", studioChips(it.id, "count", count, st.count.options))}
         ${section("cpu", "Model", studioSelect(it.id, "model", model, st.model.options))}
         <div class="sc-meta">${ic("clock", 16)}<span>${count} ad${count === 1 ? "" : "s"} ·
