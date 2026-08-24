@@ -73,7 +73,14 @@ def _sysctl(key):
 # Everything the Configure tab and onboarding wizard show is derived from real
 # on-disk / API state at request time — never from a stored "setup done" flag.
 
-COMPUTER_HOME = Path.home() / ".computer"
+# Honour COMPUTER_HOME, the same variable the dashboard resolves against
+# (computer_constants.get_computer_home). Hardcoding ~/.computer split this
+# server's view in two: /api/* is proxied to the dashboard and sees whatever
+# home IT was started with, while these /local/* endpoints read a different
+# directory. A repo-scoped dashboard then showed its agents in the team list
+# while Configure and readiness reported an empty fleet, which reads as "the
+# agent is broken" rather than "the frontend is looking in the wrong place".
+COMPUTER_HOME = Path(os.environ.get("COMPUTER_HOME") or (Path.home() / ".computer"))
 
 def _env_keys(path):
     """Names of non-empty KEY=VALUE entries in a .env (values never leave here)."""
@@ -1895,6 +1902,39 @@ def _chat_ws_url():
     return f"{scheme}://{host}/api/ws?token={Handler.token or ''}"
 
 
+# Cap on a forwarded studio block. The spec is ~28 skins of label+desc, a few
+# KB; anything an order of magnitude past that is not a spec and should not be
+# fanned out to every connected browser.
+_STUDIO_MAX_BYTES = 64 * 1024
+
+
+def _studio_card(payload):
+    """The `studio` block out of a tool result, or None.
+
+    The gateway hands the result back as either a parsed object or the JSON
+    string the tool returned, depending on the tool and the build — so both
+    shapes are handled here rather than at each call site. Anything malformed
+    yields None: a missing card degrades the chat to plain text, which is the
+    behaviour before this existed.
+    """
+    result = payload.get("result")
+    if isinstance(result, str):
+        if len(result) > _STUDIO_MAX_BYTES * 4 or '"studio"' not in result:
+            return None
+        try:
+            result = json.loads(result)
+        except (ValueError, TypeError):
+            return None
+    if not isinstance(result, dict):
+        return None
+    studio = result.get("studio")
+    if not isinstance(studio, dict) or not studio.get("kind"):
+        return None
+    if len(json.dumps(studio)) > _STUDIO_MAX_BYTES:
+        return None
+    return studio
+
+
 def _chat_reader(ws):
     """Translate hermes JSON-RPC events into SSE frames for the browser."""
     import websocket as _wsmod
@@ -1929,7 +1969,17 @@ def _chat_reader(ws):
             broadcast({"type": "chat.tool", "name": pay.get("name") or pay.get("tool") or "",
                        "hint": str(pay.get("summary") or pay.get("args") or "")[:80]})
         elif ty == "tool.complete":
-            broadcast({"type": "chat.tool_done", "name": pay.get("name") or pay.get("tool") or ""})
+            done = {"type": "chat.tool_done",
+                    "name": pay.get("name") or pay.get("tool") or ""}
+            # Forward the tool's own result when it carries a `studio` block —
+            # the option set ad_plan attaches so the plan card can be edited
+            # rather than only read (tools/forge/studio.py). Only that key is
+            # let through: a whole tool result can be megabytes of base64 and
+            # this frame goes to every connected browser.
+            card = _studio_card(pay)
+            if card:
+                done["studio"] = card
+            broadcast(done)
         elif ty == "message.complete":
             _chat["busy"] = False
             broadcast({"type": "chat.done", "text": pay.get("text") or ""})

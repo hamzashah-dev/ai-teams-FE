@@ -4123,6 +4123,53 @@
     chatBody.scrollTop = chatBody.scrollHeight;
   }
   const stepIcon = (s) => s.state === "done" ? "✓" : s.state === "fail" ? "✕" : `<span class="spin" style="width:11px;height:11px;border-width:1.5px"></span>`;
+  // ---- Studio card ------------------------------------------------------
+  // The plan card for a static-ad run. Structure is lifted from
+  // imagine-computer-web's DeepResearchPlan (topic → labelled sections with a
+  // connecting rule → meta line → right-aligned actions); the controls are
+  // ad-specific because ad_plan attaches its own option set (tools/forge/
+  // studio.py). Selections live on the chat item, so re-rendering the list
+  // does not reset a half-made choice.
+  function studioChips(itemId, group, sel, options, labelOf) {
+    return options.map((o) => {
+      const v = typeof o === "object" ? o.value : String(o);
+      const lab = labelOf ? labelOf(o) : (typeof o === "object" ? o.label : String(o));
+      const on = String(v) === String(sel);
+      return `<button class="sc-chip${on ? " on" : ""}" data-sc-pick="${esc(group)}"
+        data-sc-val="${esc(String(v))}" data-sc-item="${esc(itemId)}"
+        ${typeof o === "object" && o.desc ? `title="${esc(o.desc)}"` : ""}>${esc(lab)}</button>`;
+    }).join("");
+  }
+
+  function studioCardHTML(it) {
+    const st = it.studio;
+    if (!st || st.kind !== "image") return "";
+    const pick = it.studioPicks || {};
+    const skin = pick.skin ?? st.skin.selected;
+    const aspect = pick.aspect ?? st.aspect.selected;
+    const count = Number(pick.count ?? st.count.selected) || 1;
+    const skinLabel = (st.skin.options.find((o) => o.value === skin) || {}).label || "Auto";
+    const section = (icon, label, body) => `
+      <div class="sc-sec">
+        <div class="sc-sec-head">${ic(icon, 16)}<span>${esc(label)}</span></div>
+        <div class="sc-sec-body"><span class="sc-rule"></span><div class="sc-opts">${body}</div></div>
+      </div>`;
+    return `<div class="studio-card" data-sc-card="${esc(it.id)}">
+      <p class="sc-topic">${esc(st.brief || "Static ads")}</p>
+      <div class="sc-secs">
+        ${section("image", "Template", studioChips(it.id, "skin", skin, st.skin.options))}
+        ${section("table", "Size", studioChips(it.id, "aspect", aspect, st.aspect.options))}
+        ${section("hash", "How many", studioChips(it.id, "count", count, st.count.options))}
+        <div class="sc-meta">${ic("clock", 16)}<span>${count} ad${count === 1 ? "" : "s"} ·
+          ${esc(skinLabel)} · ${esc(st.brand.name || st.brand.slug)}</span></div>
+      </div>
+      <div class="sc-actions">
+        <button class="btn sm ghost" data-sc-edit="${esc(it.id)}">Edit brief</button>
+        <button class="btn sm primary" data-sc-go="${esc(it.id)}">Render ${count} ad${count === 1 ? "" : "s"}</button>
+      </div>
+    </div>`;
+  }
+
   function chatItemHTML(it) {
     if (it.kind === "user") return `<div class="msg-user">${esc(it.text)}</div>`;
     const steps = (it.steps || []).map((s) => `<div class="tr-step ${s.state}">${stepIcon(s)}<span class="tr-label">${esc(s.label)}</span>${s.n > 1 ? `<em class="tr-n">×${s.n}</em>` : ""}${s.detail ? `<span class="tr-detail">${esc(s.detail)}</span>` : ""}</div>`).join("");
@@ -4154,6 +4201,7 @@
         ${it.title ? `<div class="msg-head"><span class="msg-mark">✳</span> ${esc(it.title)}${it.streaming ? ` <span class="spin" style="width:10px;height:10px;border-width:1.5px;margin-left:6px"></span>` : ""}</div>` : ""}
         ${steps ? `<div class="trace">${steps}</div>` : ""}
         ${it.text ? `<div class="msg-text">${body}${it.streaming ? `<span class="caret-blink">▍</span>` : ""}</div>` : ""}
+        ${studioCardHTML(it)}
         ${it.fullText ? `<details class="msg-more"><summary>What it said in full</summary>
           <div class="msg-text">${esc(it.fullText).replace(/\n/g, "<br>")}</div></details>` : ""}
       </div>`;
@@ -4452,7 +4500,9 @@
     }
     if (m.type === "chat.tool_done") {
       const steps = (it.steps || []).map((s) => s.state === "run" ? { ...s, state: "done" } : s);
-      return chatUpdate(it, { steps });
+      // A studio block rides the same frame when ad_plan attaches one. Held on
+      // the item so the card survives every later re-render of the list.
+      return chatUpdate(it, m.studio ? { steps, studio: m.studio, studioPicks: {} } : { steps });
     }
     if (m.type === "chat.delta") return chatUpdate(it, { text: (it.text || "") + m.text, title: "Replying" });
     if (m.type === "chat.done") {
@@ -5511,8 +5561,44 @@
 
   // ---------------------------------------------------------------- events
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-tab],[data-tv],[data-approve],[data-answer],[data-answer-send],[data-retry],[data-give-up],[data-give-up-go],[data-give-up-off],[data-open-task],[data-new-job],[data-hire],[data-hire-role],[data-cd],[data-file],[data-cal],[data-tab-go],[data-run],[data-pause],[data-dw-close],[data-app],[data-store-close],[data-app-close],[data-hv],[data-mc],[data-agent],[data-setup-ch],[data-model-change],[data-save-soul],[data-self-toggle],[data-team-collapse],[data-team-all],[data-board-collapse],[data-live-toggle],[data-rec-toggle],[data-av],[data-starter],[data-ag-back],[data-open-job],[data-open-mock],[data-jv],[data-apv],[data-artifact],[data-mention],[data-undo-hire],[data-send],[data-dw-back],[data-cfg-connect],[data-cfg-gateway],[data-cfg-hire],[data-onb-open],[data-onb-nav],[data-onb-work],[data-onb-role],[data-onb-skip],[data-onb-build],[data-skill-toggle],[data-skill-open],[data-skill-agent],[data-skill-seed-all],[data-playbooks],[data-run-playbook],[data-fv-open],[data-fv-task],[data-vault-add],[data-vault-edit],[data-vault-save],[data-vault-remove],[data-vault-agent],[data-vault-key],[data-vault-commit],[data-vault-cancel],[data-vault-all],[data-vault-copy],[data-mem-save],[data-mk-open],[data-mk-hire],[data-mk-cat],[data-mk-close],[data-ag-open],[data-ag-create],[data-ag-enable],[data-rq-save],[data-ag-cat],[data-ag-close],[data-ag-clear],[data-ag-reset],[data-ag-reload],[data-ob-variant],[data-ob-close],[data-ob-collapse],[data-ob-step],[data-ob-expand],[data-ob-cancel],[data-ob-done],[data-ob-adopt],[data-ob-save],[data-ob-duty]");
+    const t = e.target.closest("[data-tab],[data-tv],[data-approve],[data-answer],[data-answer-send],[data-retry],[data-give-up],[data-give-up-go],[data-give-up-off],[data-open-task],[data-new-job],[data-hire],[data-hire-role],[data-cd],[data-file],[data-cal],[data-tab-go],[data-run],[data-pause],[data-dw-close],[data-app],[data-store-close],[data-app-close],[data-hv],[data-mc],[data-agent],[data-setup-ch],[data-model-change],[data-save-soul],[data-self-toggle],[data-team-collapse],[data-team-all],[data-board-collapse],[data-live-toggle],[data-rec-toggle],[data-av],[data-starter],[data-ag-back],[data-open-job],[data-open-mock],[data-jv],[data-apv],[data-artifact],[data-mention],[data-undo-hire],[data-send],[data-dw-back],[data-cfg-connect],[data-cfg-gateway],[data-cfg-hire],[data-onb-open],[data-onb-nav],[data-onb-work],[data-onb-role],[data-onb-skip],[data-onb-build],[data-skill-toggle],[data-skill-open],[data-skill-agent],[data-skill-seed-all],[data-playbooks],[data-run-playbook],[data-fv-open],[data-fv-task],[data-vault-add],[data-vault-edit],[data-vault-save],[data-vault-remove],[data-vault-agent],[data-vault-key],[data-vault-commit],[data-vault-cancel],[data-vault-all],[data-vault-copy],[data-mem-save],[data-mk-open],[data-mk-hire],[data-mk-cat],[data-mk-close],[data-ag-open],[data-ag-create],[data-ag-enable],[data-rq-save],[data-ag-cat],[data-ag-close],[data-ag-clear],[data-ag-reset],[data-ag-reload],[data-ob-variant],[data-ob-close],[data-ob-collapse],[data-ob-step],[data-ob-expand],[data-ob-cancel],[data-ob-done],[data-ob-adopt],[data-ob-save],[data-ob-duty],[data-sc-pick],[data-sc-go],[data-sc-edit]");
     if (!t) return;
+    // ---- Studio card ----
+    // A pick only mutates the item and repaints; nothing is sent until Render.
+    if (t.dataset.scPick) {
+      e.stopPropagation();
+      const it = (S.chat || []).find((c) => c.id === t.dataset.scItem);
+      if (!it) return;
+      const v = t.dataset.scVal;
+      it.studioPicks = { ...(it.studioPicks || {}),
+        [t.dataset.scPick]: t.dataset.scPick === "count" ? Number(v) : v };
+      return renderChat();
+    }
+    if (t.dataset.scEdit) {
+      e.stopPropagation();
+      const it = (S.chat || []).find((c) => c.id === t.dataset.scEdit);
+      const box = $("#prompt-input");
+      if (it && box) { box.value = it.studio?.brief || ""; box.focus(); }
+      return;
+    }
+    if (t.dataset.scGo) {
+      e.stopPropagation();
+      const it = (S.chat || []).find((c) => c.id === t.dataset.scGo);
+      if (!it || !it.studio) return;
+      // The card has no response channel of its own — the picks are composed
+      // into an ordinary message, which is what the agent already understands.
+      // Naming the tool and its arguments keeps it unambiguous.
+      const st = it.studio, pick = it.studioPicks || {};
+      const skin = pick.skin ?? st.skin.selected;
+      const aspect = pick.aspect ?? st.aspect.selected;
+      const count = Number(pick.count ?? st.count.selected) || 1;
+      t.disabled = true;
+      const args = [`brand="${st.brand.slug}"`, `media_kind="static"`, `aspect="${aspect}"`];
+      if (skin) args.push(`skin="${skin}"`);
+      return askHermes(
+        `Render the ${count} planned concept${count === 1 ? "" : "s"} with ad_render `
+        + `(${args.join(", ")}). Use the first ${count} prompt${count === 1 ? "" : "s"} from the plan above.`);
+    }
     if (t.dataset.hv) { S.homeVariant = +t.dataset.hv; Store.set("ui", { homeVariant: S.homeVariant }); return renderHome(); }
     if (t.dataset.mc) { S.mcSel = t.dataset.mc; return renderHome(); }
     if (t.hasAttribute("data-team-collapse")) { S.teamCollapsed = !S.teamCollapsed; Store.set("ui", { teamCollapsed: S.teamCollapsed }); return renderHome(); }

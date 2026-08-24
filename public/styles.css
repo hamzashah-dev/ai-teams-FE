@@ -3452,3 +3452,64 @@ button.cfg-item:focus-visible { outline: none; box-shadow: var(--ring); }
 /* Inputs focus by flipping the border to border-inverse — no ring. That is the
    deliberate counterpart to buttons, which ring and never move their border. */
 .ans-ta:focus { border-color: var(--inverse); box-shadow: none; }
+
+/* ── Studio card ───────────────────────────────────────────────────────────
+   The plan card ad_plan opens for a static-ad run. Structure is lifted from
+   imagine-computer-web's DeepResearchPlan: topic, then labelled sections each
+   with a vertical rule down their gutter, then a meta line, then right-aligned
+   actions. Its Tailwind reads rounded-3xl / bg-surface / p-4 / gap-4 and
+   text-label-lg / label-md / body-sm, which are the tokens already ported
+   here — so this is the same card, not a lookalike. */
+.studio-card {
+  display: flex; flex-direction: column; gap: 16px;
+  margin: 16px 0; padding: 16px;
+  border-radius: var(--r-2xl);          /* rounded-3xl */
+  background: var(--surface);
+  overflow: hidden;
+}
+.sc-topic {
+  margin: 0;
+  font-size: 16px; line-height: 20px; letter-spacing: .02em; font-weight: 500;
+  color: var(--text);                   /* text-label-lg / text-primary */
+}
+.sc-secs { display: flex; flex-direction: column; gap: 12px; }
+.sc-sec { display: flex; flex-direction: column; gap: 12px; }
+.sc-sec-head {
+  display: flex; align-items: center; gap: 12px; padding: 0 4px 0 6px;
+  font-size: 14px; line-height: 20px; letter-spacing: .03em; font-weight: 500;
+  color: var(--text-2);                 /* text-label-md / text-secondary */
+}
+.sc-sec-head .lu { flex: 0 0 16px; }
+.sc-sec-body { display: flex; align-items: stretch; gap: 12px; padding-left: 6px; }
+/* The connecting rule down the gutter, centred in a 16px column — the
+   after:left-1/2 -translate-x-1/2 trick from the source component. */
+.sc-rule { position: relative; flex: 0 0 16px; }
+.sc-rule::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+  width: 1px; transform: translateX(-50%); background: var(--border-2);
+}
+.sc-opts { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-chip {
+  padding: 4px 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--border-2); background: var(--bg);
+  font-size: 12px; line-height: 16px; letter-spacing: .02em; font-weight: 500;
+  color: var(--text-2);
+  transition: color .5s cubic-bezier(.4,0,.2,1), border-color .5s cubic-bezier(.4,0,.2,1),
+              background-color .5s cubic-bezier(.4,0,.2,1);
+}
+.sc-chip:hover { color: var(--text); border-color: var(--border-3); }
+/* Selected is the inverse fill, matching .btn.primary — the same "this is the
+   committed choice" signal the rest of the UI uses. */
+.sc-chip.on {
+  background: var(--fill-inverse); border-color: transparent; color: var(--inverse-text);
+}
+.sc-meta {
+  display: flex; align-items: center; gap: 12px; padding: 0 4px 0 6px;
+  font-size: 14px; line-height: 20px; letter-spacing: .03em;
+  color: var(--text-2);
+}
+.sc-meta .lu { flex: 0 0 16px; }
+.sc-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* The skin list is 28 entries; cap it so one card cannot own the viewport. */
+.sc-sec:first-child .sc-opts { max-height: 116px; overflow-y: auto; }
