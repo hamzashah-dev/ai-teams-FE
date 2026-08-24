@@ -4141,6 +4141,13 @@
     }).join("");
   }
 
+  function studioSelect(itemId, group, sel, options) {
+    return `<select class="sc-select" data-sc-sel="${esc(group)}" data-sc-item="${esc(itemId)}">
+      ${options.map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(sel) ? " selected" : ""}
+        >${esc(o.label)}${o.desc ? ` — ${esc(o.desc)}` : ""}</option>`).join("")}
+    </select>`;
+  }
+
   function studioCardHTML(it) {
     const st = it.studio;
     if (!st || st.kind !== "image") return "";
@@ -4148,6 +4155,8 @@
     const skin = pick.skin ?? st.skin.selected;
     const aspect = pick.aspect ?? st.aspect.selected;
     const count = Number(pick.count ?? st.count.selected) || 1;
+    const model = pick.model ?? st.model.selected;
+    const modelLabel = (st.model.options.find((o) => o.value === model) || {}).label || "Auto";
     const skinLabel = (st.skin.options.find((o) => o.value === skin) || {}).label || "Auto";
     const section = (icon, label, body) => `
       <div class="sc-sec">
@@ -4160,8 +4169,9 @@
         ${section("image", "Template", studioChips(it.id, "skin", skin, st.skin.options))}
         ${section("table", "Size", studioChips(it.id, "aspect", aspect, st.aspect.options))}
         ${section("hash", "How many", studioChips(it.id, "count", count, st.count.options))}
+        ${section("cpu", "Model", studioSelect(it.id, "model", model, st.model.options))}
         <div class="sc-meta">${ic("clock", 16)}<span>${count} ad${count === 1 ? "" : "s"} ·
-          ${esc(skinLabel)} · ${esc(st.brand.name || st.brand.slug)}</span></div>
+          ${esc(skinLabel)} · ${esc(modelLabel)} · ${esc(st.brand.name || st.brand.slug)}</span></div>
       </div>
       <div class="sc-actions">
         <button class="btn sm ghost" data-sc-edit="${esc(it.id)}">Edit brief</button>
@@ -5560,6 +5570,17 @@
   });
 
   // ---------------------------------------------------------------- events
+  // A <select> fires `change`, never `click`, so the delegated click handler
+  // above cannot see the model picker. Same state shape as a chip pick.
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest && e.target.closest("[data-sc-sel]");
+    if (!sel) return;
+    const it = (S.chat || []).find((c) => c.id === sel.dataset.scItem);
+    if (!it) return;
+    it.studioPicks = { ...(it.studioPicks || {}), [sel.dataset.scSel]: sel.value };
+    renderChat();
+  });
+
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab],[data-tv],[data-approve],[data-answer],[data-answer-send],[data-retry],[data-give-up],[data-give-up-go],[data-give-up-off],[data-open-task],[data-new-job],[data-hire],[data-hire-role],[data-cd],[data-file],[data-cal],[data-tab-go],[data-run],[data-pause],[data-dw-close],[data-app],[data-store-close],[data-app-close],[data-hv],[data-mc],[data-agent],[data-setup-ch],[data-model-change],[data-save-soul],[data-self-toggle],[data-team-collapse],[data-team-all],[data-board-collapse],[data-live-toggle],[data-rec-toggle],[data-av],[data-starter],[data-ag-back],[data-open-job],[data-open-mock],[data-jv],[data-apv],[data-artifact],[data-mention],[data-undo-hire],[data-send],[data-dw-back],[data-cfg-connect],[data-cfg-gateway],[data-cfg-hire],[data-onb-open],[data-onb-nav],[data-onb-work],[data-onb-role],[data-onb-skip],[data-onb-build],[data-skill-toggle],[data-skill-open],[data-skill-agent],[data-skill-seed-all],[data-playbooks],[data-run-playbook],[data-fv-open],[data-fv-task],[data-vault-add],[data-vault-edit],[data-vault-save],[data-vault-remove],[data-vault-agent],[data-vault-key],[data-vault-commit],[data-vault-cancel],[data-vault-all],[data-vault-copy],[data-mem-save],[data-mk-open],[data-mk-hire],[data-mk-cat],[data-mk-close],[data-ag-open],[data-ag-create],[data-ag-enable],[data-rq-save],[data-ag-cat],[data-ag-close],[data-ag-clear],[data-ag-reset],[data-ag-reload],[data-ob-variant],[data-ob-close],[data-ob-collapse],[data-ob-step],[data-ob-expand],[data-ob-cancel],[data-ob-done],[data-ob-adopt],[data-ob-save],[data-ob-duty],[data-sc-pick],[data-sc-go],[data-sc-edit]");
     if (!t) return;
@@ -5592,9 +5613,12 @@
       const skin = pick.skin ?? st.skin.selected;
       const aspect = pick.aspect ?? st.aspect.selected;
       const count = Number(pick.count ?? st.count.selected) || 1;
+      const model = pick.model ?? st.model.selected;
       t.disabled = true;
       const args = [`brand="${st.brand.slug}"`, `media_kind="static"`, `aspect="${aspect}"`];
       if (skin) args.push(`skin="${skin}"`);
+      // Empty model means Auto — send no override so the configured default wins.
+      if (model) args.push(`model="${model}"`);
       return askHermes(
         `Render the ${count} planned concept${count === 1 ? "" : "s"} with ad_render `
         + `(${args.join(", ")}). Use the first ${count} prompt${count === 1 ? "" : "s"} from the plan above.`);

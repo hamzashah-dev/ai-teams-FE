@@ -3488,7 +3488,7 @@ button.cfg-item:focus-visible { outline: none; box-shadow: var(--ring); }
   content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
   width: 1px; transform: translateX(-50%); background: var(--border-2);
 }
-.sc-opts { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-opts { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .sc-chip {
   padding: 4px 10px; border-radius: var(--r-sm);
   border: 1px solid var(--border-2); background: var(--bg);
@@ -3513,3 +3513,16 @@ button.cfg-item:focus-visible { outline: none; box-shadow: var(--ring); }
 
 /* The skin list is 28 entries; cap it so one card cannot own the viewport. */
 .sc-sec:first-child .sc-opts { max-height: 116px; overflow-y: auto; }
+/* Model picker. A select rather than chips: a dozen models would swamp a card
+   that is otherwise chip-based, and picking a model is a single setting, not a
+   gallery to browse. Styled off .sc-chip so the two read as one control set. */
+.sc-select {
+  width: 100%; max-width: 100%; padding: 4px 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--border-2); background: var(--bg);
+  font-family: inherit;
+  font-size: 12px; line-height: 16px; letter-spacing: .02em; font-weight: 500;
+  color: var(--text); cursor: pointer;
+  transition: border-color .5s cubic-bezier(.4,0,.2,1);
+}
+.sc-select:hover { border-color: var(--border-3); }
+.sc-select:focus { outline: none; border-color: var(--inverse); }
