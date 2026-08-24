@@ -1,0 +1,497 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Requirement states — experiment</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  body { background: var(--bg); color: var(--text); font: 14px/1.5 var(--font, -apple-system, system-ui, sans-serif); margin: 0; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 32px 120px; }
+  h1 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 6px; }
+  .lede { color: var(--text-2); font-size: 13.5px; margin: 0 0 34px; max-width: 70ch; }
+  h2 { font-size: 15px; letter-spacing: -.01em; margin: 44px 0 4px; }
+  h2 .n { color: var(--text-3); font-weight: 400; margin-left: 8px; font-size: 12.5px; }
+  .note { color: var(--text-3); font-size: 12.5px; margin: 0 0 18px; max-width: 74ch; }
+  .grid { display: grid; gap: 14px; }
+  .lab { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); margin-bottom: 7px; }
+  .box { border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2, #fff); padding: 16px 18px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; align-items: start; }
+  .cols2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 22px; align-items: start; }
+
+  /* ---- the atom: one requirement ---- */
+  .rq { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .rq + .rq { border-top: 1px solid var(--border); }
+  .rq-t { flex: 1; min-width: 0; }
+  .rq-t b { display: block; font-size: 13px; font-weight: 600; }
+  .rq-t em { display: block; font-style: normal; font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+  .rq-act { flex: none; display: flex; align-items: center; gap: 8px; }
+  .plate { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 9px;
+    background: #fff; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(16,24,40,.05); position: relative; }
+  .plate svg { width: 19px; height: 19px; }
+  .plate.dim { filter: grayscale(1); opacity: .45; }
+  .badge { position: absolute; right: -5px; bottom: -5px; width: 17px; height: 17px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 11px; line-height: 1; font-weight: 800; color: #fff;
+    box-shadow: 0 0 0 2.5px var(--surface-2, #fff); letter-spacing: -.02em; }
+  .badge.wait { background: #fff; box-shadow: 0 0 0 2.5px var(--surface-2,#fff), inset 0 0 0 2px var(--brand); }
+  .badge.ok { background: var(--success); } .badge.add { background: var(--brand); }
+  .badge.warn { background: var(--warning); } .badge.err { background: var(--danger); }
+  .badge.wait { background: var(--text-3); }
+  .ready { font-size: 11.5px; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; }
+  .ready::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .mask { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--text-3); }
+  .spin-s { width: 12px; height: 12px; border: 1.6px solid var(--border-2); border-top-color: var(--brand);
+    border-radius: 50%; display: inline-block; animation: sp .7s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg) } }
+  .err-line { font-size: 11.5px; color: var(--danger); }
+
+  /* ---- credential form ---- */
+  .cf { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface); margin-top: 10px; }
+  .cf label { display: block; font-size: 11.5px; color: var(--text-3); margin: 0 0 4px; }
+  .cf input { width: 100%; box-sizing: border-box; height: 34px; padding: 0 10px; font: inherit; font-size: 12.5px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+  .cf .cf-row + .cf-row { margin-top: 12px; }
+  .cf .cf-row { display: block; }
+  .cf .hint { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .scope { display: flex; gap: 8px; margin-top: 12px; }
+  .scope button { flex: 1; text-align: left; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--bg); font: inherit; font-size: 12px; color: var(--text-2); cursor: pointer; }
+  .scope button.on { border-color: var(--brand); background: var(--surface-brand); color: var(--text); }
+  .scope b { display: block; font-size: 12.5px; color: var(--text); }
+  .scope span { font-size: 11px; color: var(--text-3); }
+  .cf-foot { display: flex; gap: 8px; margin-top: 13px; align-items: center; }
+
+  /* ---- B: plate strip ---- */
+  .strip { display: flex; align-items: center; gap: 9px; }
+  .strip-sum { font-size: 12px; color: var(--text-3); margin-left: 4px; }
+
+  /* ---- C: guided ---- */
+  .guide { display: flex; align-items: center; gap: 14px; }
+  .guide-dots { display: flex; gap: 5px; }
+  .guide-dots i { width: 22px; height: 3px; border-radius: 2px; background: var(--border); }
+  .guide-dots i.on { background: var(--brand); } .guide-dots i.done { background: var(--success); }
+
+
+
+  /* baseline mascot, as it ships */
+  .bl { display:inline-grid; place-items:center; flex:none; border-radius:50%;
+    background:var(--surface); border:1px solid var(--border); }
+  /* D1 — avatar-only, dense */
+  .p1 { display:flex; flex-wrap:wrap; gap:7px; }
+  .p1 .o { position:relative; border-radius:50%; padding:2px; border:1.5px solid transparent; cursor:pointer; }
+  .p1 .o.on { border-color:var(--success); }
+  .p1 .o.on::after { content:"✓"; position:absolute; right:-2px; bottom:-2px; width:13px; height:13px;
+    border-radius:50%; background:var(--success); color:#fff; font-size:8.5px; font-weight:800;
+    display:grid; place-items:center; box-shadow:0 0 0 2px var(--surface-2,#fff); }
+  /* D2 — compact pill: avatar + name on one line */
+  .p2 { display:flex; flex-wrap:wrap; gap:6px; }
+  .p2 label { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 3px;
+    border:1px solid var(--border); border-radius:999px; font-size:11.5px; cursor:pointer; background:var(--bg); }
+  .p2 label.on { border-color:var(--success); background:color-mix(in srgb,var(--success) 8%,transparent); }
+  .p2 .bl { width:20px; height:20px; border:0; background:transparent; }
+  /* D3 — tiny tile */
+  .p3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(62px,1fr)); gap:6px; }
+  .p3 label { display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px;
+    border:1px solid var(--border); border-radius:9px; font-size:10px; color:var(--text-2); cursor:pointer; }
+  .p3 label.on { border-color:var(--success); background:color-mix(in srgb,var(--success) 8%,transparent); }
+  .p3 .bl { width:22px; height:22px; border:0; background:transparent; }
+  /* B2 — grouped by readiness */
+  .g2 { border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface-2,#fff); }
+  .g2-h { display:flex; align-items:center; gap:8px; padding:10px 15px; background:var(--surface);
+    border-bottom:1px solid var(--border); font-size:12px; font-weight:600; }
+  .g2-h .c { font-weight:400; color:var(--text-3); font-size:11.5px; }
+  .g2-h.warn { color:var(--warning); }
+  .g2-r { display:flex; align-items:center; gap:11px; padding:10px 15px; }
+  .g2-r + .g2-r { border-top:1px solid var(--border); }
+  .g2-n { flex:0 0 120px; font-size:12.5px; font-weight:550; }
+  .g2-n em { display:block; font-style:normal; font-size:10.5px; color:var(--text-3); font-weight:400; }
+  .g2-keys { flex:1; display:flex; gap:4px; flex-wrap:wrap; }
+  .kc { font-family:ui-monospace,monospace; font-size:9.5px; padding:2px 6px; border-radius:5px;
+    background:var(--surface); border:1px solid var(--border); color:var(--text-3); }
+  .kc.miss { color:var(--warning); border-color:var(--warn-border); background:transparent; }
+  .bar { flex:0 0 54px; height:5px; border-radius:99px; background:var(--border); overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--success); }
+  .bar.warn i { background:var(--warning); }
+
+
+  /* B3 — one flat list. A "!" on the avatar is the whole status language. */
+  .bang { position:absolute; right:-3px; bottom:-3px; width:15px; height:15px; border-radius:50%;
+    background:var(--warning); color:#fff; font-style:normal; font-size:10px; font-weight:800;
+    display:grid; place-items:center; box-shadow:0 0 0 2px var(--surface-2,#fff); }
+  .a3 { border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface-2,#fff); }
+  .a3-r { display:flex; align-items:center; gap:12px; padding:11px 15px; cursor:pointer; }
+  .a3-r + .a3-r { border-top:1px solid var(--border); }
+  .a3-r:hover { background:var(--surface); }
+  .a3-t { flex:1; min-width:0; }
+  .a3-t b { display:block; font-size:13px; font-weight:600; }
+  .a3-t em { display:block; font-style:normal; font-size:11.5px; color:var(--text-3); margin-top:1px; }
+  .a3-r .chev { color:var(--text-3); font-size:15px; }
+  /* the modal */
+  .md-scrim { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:26px; }
+  .md { max-width:520px; margin:0 auto; background:var(--surface-2,#fff); border:1px solid var(--border);
+    border-radius:16px; box-shadow:0 18px 44px rgba(16,24,40,.13); overflow:hidden; }
+  .md-h { display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--border); }
+  .md-h b { font-size:14.5px; }
+  .md-h em { display:block; font-style:normal; font-size:11.5px; color:var(--text-3); margin-top:1px; }
+  .md-b { padding:6px 18px 18px; }
+  .md-r { display:flex; align-items:center; gap:10px; padding:12px 0; }
+  .md-r + .md-r { border-top:1px solid var(--border); }
+  .md-k { flex:1; min-width:0; }
+  .md-k b { display:block; font-family:ui-monospace,monospace; font-size:11.5px; font-weight:600; }
+  .md-k em { display:block; font-style:normal; font-size:11px; color:var(--text-3); margin-top:2px; }
+  .md-in { width:100%; box-sizing:border-box; height:32px; padding:0 10px; font:inherit; font-size:12px;
+    border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); margin-top:7px; }
+  .md-f { display:flex; align-items:center; gap:8px; padding:14px 18px; border-top:1px solid var(--border);
+    background:var(--surface); }
+  .okdot { font-size:11.5px; color:var(--text-3); display:inline-flex; align-items:center; gap:5px; flex:none; }
+  .okdot::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--success); }
+  .misslbl { font-size:11.5px; color:var(--warning); flex:none; }
+
+  /* ---- vault ---- */
+  .vt { border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface-2,#fff); }
+  .vt-h { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border);
+    font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); }
+  .vt-r { display:flex; align-items:center; gap:14px; padding:13px 16px; }
+  .vt-r + .vt-r { border-top:1px solid var(--border); }
+  .vt-r:hover { background:var(--surface); }
+  .vt-k { flex:0 0 268px; min-width:0; }
+  .vt-k b { display:block; font-family:ui-monospace,monospace; font-size:12px; font-weight:600; }
+  .vt-k em { display:block; font-style:normal; font-size:11px; color:var(--text-3); margin-top:2px; }
+  .vt-who { flex:1; display:flex; align-items:center; gap:5px; flex-wrap:wrap; min-width:0; }
+  .av { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; flex:none;
+    font-size:10px; font-weight:700; color:#fff; background:var(--text-3); letter-spacing:-.02em; }
+  .av.m { background:var(--text); border-radius:7px; }
+  .vt-more { font-size:11px; color:var(--text-3); }
+  .vt-none { font-size:11.5px; color:var(--text-3); }
+  .vt-warn { font-size:11.5px; color:var(--warning); display:inline-flex; align-items:center; gap:5px; }
+  .vt-warn::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--warning); }
+  .vt-a { flex:none; display:flex; gap:7px; align-items:center; }
+  .chipn { font-size:11px; color:var(--text-3); border:1px solid var(--border); border-radius:999px; padding:2px 8px; }
+  /* matrix */
+  .mx { border-collapse:separate; border-spacing:0; font-size:11.5px; width:100%; }
+  .mx th { font-weight:500; color:var(--text-3); font-size:10.5px; padding:0 0 9px; text-align:center; }
+  .mx th.k { text-align:left; padding-left:2px; }
+  .mx td { padding:6px 0; text-align:center; border-top:1px solid var(--border); }
+  .mx td.k { text-align:left; font-family:ui-monospace,monospace; font-size:11px; padding-right:14px; white-space:nowrap; }
+  .dot { width:15px; height:15px; border-radius:50%; display:inline-block; }
+  .dot.y { background:var(--success); } .dot.n { background:var(--border); }
+  .dot.w { background:var(--warning); }
+  /* two-pane */
+  .tp { display:grid; grid-template-columns:270px 1fr; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .tp-l { border-right:1px solid var(--border); background:var(--surface); }
+  .tp-i { padding:11px 14px; font-family:ui-monospace,monospace; font-size:11.5px; cursor:pointer; }
+  .tp-i + .tp-i { border-top:1px solid var(--border); }
+  .tp-i.on { background:var(--surface-brand); color:var(--text); box-shadow:inset 2px 0 0 var(--brand); }
+  .tp-i span { display:block; font-family:inherit; font-size:10.5px; color:var(--text-3); margin-top:2px; }
+  .tp-r { padding:18px 20px; }
+  .tp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:12px; }
+  .tp-ag { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border);
+    border-radius:9px; font-size:12px; }
+  .tp-ag.has { border-color:var(--success); background:color-mix(in srgb, var(--success) 7%, transparent); }
+
+  /* ---- playbooks ---- */
+  .pb { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .pb + .pb { border-top: 1px solid var(--border); }
+  .pb-t { flex: 1; min-width: 0; }
+  .pb-t b { display: block; font-size: 13px; font-weight: 600; }
+  .pb-t em { display: block; font-style: normal; font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+  .pb-blocked b { color: var(--text-2); }
+  .tg { width: 38px; height: 22px; border-radius: 99px; background: var(--border); position: relative; flex: none; }
+  .tg i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .15s; }
+  .tg.on { background: var(--brand); } .tg.on i { left: 18px; }
+  .tg.off-disabled { opacity: .4; }
+  .needs { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--warning); }
+  .needs svg { width: 13px; height: 13px; }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="b-gmail" viewBox="0 0 24 24"><path fill="#fff" d="M3 6.6h18v11.8H3z"/> <path fill="#34A853" d="M2 7.4 6 10.3v8.2H3.2A1.2 1.2 0 0 1 2 17.3z"/> <path fill="#4285F4" d="M22 7.4 18 10.3v8.2h2.8a1.2 1.2 0 0 0 1.2-1.2z"/> <path fill="#FBBC04" d="M22 5.5h-1.6L12 11.7l1.9 1.4L22 7.4z"/> <path fill="#EA4335" d="M2 5.5h1.6L12 11.7l-1.9 1.4L2 7.4z"/> <path fill="#C5221F" d="M2 7.4V6.7c0-.9 1-1.4 1.7-.9L12 11.9l8.3-6.1c.7-.5 1.7 0 1.7.9v.7L12 14.3z"/></symbol>
+<symbol id="b-slack" viewBox="0 0 24 24"><path fill="#36C5F0" d="M5.04 15.17a2.53 2.53 0 0 1-2.52 2.52A2.53 2.53 0 0 1 0 15.17a2.53 2.53 0 0 1 2.52-2.53h2.52zm1.27 0a2.53 2.53 0 0 1 2.52-2.53 2.53 2.53 0 0 1 2.52 2.53v6.31A2.53 2.53 0 0 1 8.83 24a2.53 2.53 0 0 1-2.52-2.52z"/> <path fill="#2EB67D" d="M8.83 5.04a2.53 2.53 0 0 1-2.52-2.52A2.53 2.53 0 0 1 8.83 0a2.53 2.53 0 0 1 2.52 2.52v2.52zm0 1.27a2.53 2.53 0 0 1 2.52 2.52 2.53 2.53 0 0 1-2.52 2.52H2.52A2.53 2.53 0 0 1 0 8.83a2.53 2.53 0 0 1 2.52-2.52z"/> <path fill="#ECB22E" d="M18.96 8.83a2.53 2.53 0 0 1 2.52-2.52A2.53 2.53 0 0 1 24 8.83a2.53 2.53 0 0 1-2.52 2.52h-2.52zm-1.27 0a2.53 2.53 0 0 1-2.53 2.52 2.53 2.53 0 0 1-2.52-2.52V2.52A2.53 2.53 0 0 1 15.16 0a2.53 2.53 0 0 1 2.53 2.52z"/> <path fill="#E01E5A" d="M15.16 18.96a2.53 2.53 0 0 1 2.53 2.52A2.53 2.53 0 0 1 15.16 24a2.53 2.53 0 0 1-2.52-2.52v-2.52zm0-1.27a2.53 2.53 0 0 1-2.52-2.52 2.53 2.53 0 0 1 2.52-2.53h6.32A2.53 2.53 0 0 1 24 15.17a2.53 2.53 0 0 1-2.52 2.52z"/></symbol>
+<symbol id="b-whatsapp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25D366"/> <path fill="#fff" d="M16.2 14.2c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.78.94-.16.16-.32.18-.56.06-.24-.12-1.01-.37-1.93-1.19-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.01-.37.1-.49.11-.11.28-.31.42-.47.14-.16.19-.27.28-.44.09-.18.05-.33-.02-.45-.06-.12-.54-1.3-.74-1.78-.19-.46-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.69 2.58 4.09 3.62.57.25 1.02.39 1.37.5.57.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/></symbol>
+<symbol id="b-telegram" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#229ED9"/> <path fill="#fff" d="M17.6 7.3 15.7 17c-.14.63-.52.79-1.05.49l-2.9-2.14-1.4 1.35c-.15.15-.28.28-.58.28l.2-2.95 5.4-4.88c.24-.21-.05-.32-.36-.11l-6.67 4.2-2.87-.9c-.63-.2-.64-.63.13-.93l11.2-4.32c.52-.19.98.12.8.93z"/></symbol>
+<symbol id="b-sheets" viewBox="0 0 24 24"><path fill="#0F9D58" d="M6 2h8l6 6v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/> <path fill="#0B8043" d="M14 2l6 6h-6z"/> <path fill="#fff" d="M7.4 11.6h9.2v8.2H7.4z"/> <path fill="#0F9D58" d="M8.4 12.6h3.1v1.9H8.4zm4.1 0h3.1v1.9h-3.1zm-4.1 2.9h3.1v1.9H8.4zm4.1 0h3.1v1.9h-3.1zm-4.1 2.9h3.1v1.4H8.4zm4.1 0h3.1v1.4h-3.1z"/></symbol>
+<symbol id="b-github" viewBox="0 0 24 24"><path fill="#181717" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.9 18.3 5.2 18.3 5.2c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></symbol>
+<symbol id="b-notion" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#fff" stroke="#111" stroke-width="1.3"/> <path fill="#111" d="M8 7.6h2.3l4.1 6.2V7.6h1.6v9h-2.1L9.6 10.2v6.4H8z"/></symbol></svg>
+<div class="wrap">
+<h1>Requirement states</h1>
+<p class="lede">Every state a role or playbook can be in before it can work, in three treatments.
+Built on the app's real stylesheet and the real brand marks, so whichever direction you pick transfers directly.
+Four requirement kinds: <b>Composio</b> (one-click OAuth), <b>custom credentials</b> (vault),
+<b>gateway</b> (a chat channel), and <b>none</b>.</p>
+
+<h2>A · Row list <span class="n">one requirement per row, action on the right</span></h2>
+<p class="note">Best where there is room to explain: the role's setup panel and Configure. Every state carries its own
+sentence, so nothing needs a legend.</p>
+<div class="box"><div class="rq"><span class="plate dim"><svg><use href="#b-gmail"/></svg><i class="badge add">+</i></span><div class="rq-t"><b>Gmail</b><em>Composio · one click to connect</em></div><div class="rq-act"><button class="btn primary sm">Connect</button></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-gmail"/></svg><i class="badge wait"></i></span><div class="rq-t"><b>Gmail</b><em>Waiting for you in the Google window…</em></div><div class="rq-act"><span class="spin-s"></span> <button class="btn sm ghost">Cancel</button></div></div><div class="rq"><span class="plate"><svg><use href="#b-gmail"/></svg><i class="badge ok">✓</i></span><div class="rq-t"><b>Gmail</b><em>hamzasepal@gmail.com</em></div><div class="rq-act"><span class="ready">Connected</span></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-gmail"/></svg><i class="badge err">!</i></span><div class="rq-t"><b>Gmail</b><em>Access was revoked at Google</em></div><div class="rq-act"><button class="btn primary sm">Reconnect</button><span class="err-line">expired</span></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-slack"/></svg><i class="badge err">!</i></span><div class="rq-t"><b>Slack</b><em>You closed the window before approving</em></div><div class="rq-act"><button class="btn  sm">Try again</button><span class="err-line">not approved</span></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-sheets"/></svg><i class="badge add">+</i></span><div class="rq-t"><b>Google Sheets</b><em>Needs a service-account JSON</em></div><div class="rq-act"><button class="btn primary sm">Add credentials</button></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-sheets"/></svg><i class="badge warn">!</i></span><div class="rq-t"><b>Google Sheets</b><em>1 of 2 keys saved</em></div><div class="rq-act"><button class="btn primary sm">Finish</button><span class="err-line">incomplete</span></div></div><div class="rq"><span class="plate"><svg><use href="#b-sheets"/></svg><i class="badge ok">✓</i></span><div class="rq-t"><b>Google Sheets</b><em>Saved on this agent · <span class="mask">••••4f21</span></em></div><div class="rq-act"><span class="ready">Ready</span></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-sheets"/></svg><i class="badge err">!</i></span><div class="rq-t"><b>Google Sheets</b><em>Saved, but Google rejected it</em></div><div class="rq-act"><button class="btn primary sm">Replace</button><span class="err-line">rejected</span></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-telegram"/></svg><i class="badge add">+</i></span><div class="rq-t"><b>Telegram</b><em>Delivers here — channel not set up</em></div><div class="rq-act"><button class="btn primary sm">Set up channel</button></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-telegram"/></svg><i class="badge wait"></i></span><div class="rq-t"><b>Telegram</b><em>Send <code>/start</code> to @your_bot to pair</em></div><div class="rq-act"><span class="spin-s"></span> <span class="rq-t"><em>waiting</em></span></div></div><div class="rq"><span class="plate"><svg><use href="#b-telegram"/></svg><i class="badge ok">✓</i></span><div class="rq-t"><b>Telegram</b><em>Paired · delivers to your DM</em></div><div class="rq-act"><span class="ready">Connected</span></div></div><div class="rq"><span class="plate dim"><svg><use href="#b-whatsapp"/></svg><i class="badge err">!</i></span><div class="rq-t"><b>WhatsApp</b><em>Gateway stopped 2h ago</em></div><div class="rq-act"><button class="btn primary sm">Restart</button><span class="err-line">offline</span></div></div><div class="rq"><span class="plate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span><div class="rq-t"><b>Nothing to connect</b><em>Works from its own workspace files</em></div><div class="rq-act"><span class="ready">Ready</span></div></div></div>
+
+<h2>B · Plate strip <span class="n">compact, status as a corner badge</span></h2>
+<p class="note">Best on a card or inside a horizontal rail where a row list will not fit. A badge alone cannot say
+<em>why</em>, so this needs the row list behind a click — it is a summary, not a replacement.</p>
+<div class="cols2">
+  <div><div class="lab">All satisfied</div><div class="box"><div class="strip">
+    <span class="plate"><svg><use href="#b-gmail"/></svg><i class="badge ok">✓</i></span><span class="plate"><svg><use href="#b-sheets"/></svg><i class="badge ok">✓</i></span><span class="plate"><svg><use href="#b-slack"/></svg><i class="badge ok">✓</i></span>
+    <span class="strip-sum">3 accounts ready</span></div></div></div>
+  <div><div class="lab">Mixed — 1 to connect, 1 needs keys</div><div class="box"><div class="strip">
+    <span class="plate"><svg><use href="#b-gmail"/></svg><i class="badge ok">✓</i></span><span class="plate dim"><svg><use href="#b-slack"/></svg><i class="badge add">+</i></span><span class="plate dim"><svg><use href="#b-sheets"/></svg><i class="badge warn">!</i></span>
+    <span class="strip-sum">2 of 3 to finish</span></div></div></div>
+  <div><div class="lab">Error present</div><div class="box"><div class="strip">
+    <span class="plate dim"><svg><use href="#b-gmail"/></svg><i class="badge err">!</i></span><span class="plate"><svg><use href="#b-telegram"/></svg><i class="badge ok">✓</i></span>
+    <span class="strip-sum">Gmail access expired</span></div></div></div>
+  <div><div class="lab">Nothing needed</div><div class="box"><div class="strip">
+    <span class="strip-sum">No accounts — works from its own files</span></div></div></div>
+</div>
+
+<h2>C · Guided <span class="n">one button, walks the list in order</span></h2>
+<p class="note">Best immediately after hiring, when the answer to "what now" should be a single click. Hides which
+account is which until its turn, so it is wrong as the permanent view.</p>
+<div class="grid">
+  <div class="box"><div class="guide">
+    <div class="guide-dots"><i class="on"></i><i></i><i></i></div>
+    <div class="rq-t"><b>3 accounts to connect</b><em>Gmail first — one click, then Slack and Sheets</em></div>
+    <button class="btn primary">Connect Gmail</button></div></div>
+  <div class="box"><div class="guide">
+    <div class="guide-dots"><i class="done"></i><i class="done"></i><i class="on"></i></div>
+    <div class="rq-t"><b>Last one: Google Sheets</b><em>This one needs a service-account JSON, not a login</em></div>
+    <button class="btn primary">Add credentials</button></div></div>
+  <div class="box"><div class="guide">
+    <div class="guide-dots"><i class="done"></i><i class="done"></i><i class="done"></i></div>
+    <div class="rq-t"><b>Ready to work</b><em>All 3 connected · first run tomorrow 9:00</em></div>
+    <button class="btn sm ghost">Review</button></div></div>
+</div>
+
+<h2>Custom credentials — the form <span class="n">goes into the vault</span></h2>
+<p class="note">The scope choice is the part worth getting right: the same key can live in the machine
+<code>.env</code> for every agent, or only in this agent's <code>.env</code>. A profile does not inherit the machine
+<code>.env</code> at runtime, so this is a real decision and not a preference.</p>
+<div class="cols2">
+  <div><div class="lab">Empty</div><div class="box">
+    <div class="rq"><span class="plate dim"><svg><use href="#b-sheets"/></svg><i class="badge add">+</i></span><div class="rq-t"><b>Google Sheets</b><em>Needs a service-account JSON</em></div><div class="rq-act"></div></div>
+    <div class="cf">
+      <div class="cf-row"><label>GOOGLE_SERVICE_ACCOUNT_JSON</label><input placeholder="Paste the whole JSON file"><div class="hint">Google Cloud → IAM → Service accounts → Keys → Add key. Then share the sheet with that account's email.</div></div>
+      <div class="scope">
+        <button class="on"><b>Just this agent</b><span>Only Docsmith can use it</span></button>
+        <button><b>All agents</b><span>Anyone on the team can use it</span></button>
+      </div>
+      <div class="cf-foot"><button class="btn primary sm">Save &amp; connect</button><button class="btn sm ghost">Cancel</button>
+        <span class="hint" style="margin-left:auto">Stored on your computer, never sent to us</span></div>
+    </div></div></div>
+  <div><div class="lab">Rejected — the key saved but the service refused it</div><div class="box">
+    <div class="rq"><span class="plate dim"><svg><use href="#b-sheets"/></svg><i class="badge err">!</i></span><div class="rq-t"><b>Google Sheets</b><em>Saved, but Google rejected it</em></div><div class="rq-act"></div></div>
+    <div class="cf">
+      <div class="err-line" style="margin-bottom:10px">Google said: <code>invalid_grant</code> — the key may be
+        disabled, or the sheet was never shared with the service account.</div>
+      <div class="cf-row"><label>GOOGLE_SERVICE_ACCOUNT_JSON</label><input value="••••••••••••••••4f21"><div class="hint">Replacing this overwrites the copy on this agent only.</div></div>
+      <div class="cf-foot"><button class="btn primary sm">Replace</button><button class="btn sm ghost">Remove</button></div>
+    </div></div></div>
+</div>
+
+
+
+<h2>Vault · D revised <span class="n">baseline avatars, three sizes of picker</span></h2>
+<p class="note">The labelled boxes were doing too much work for a checkbox. Three tighter options below. Worth
+knowing before you choose <b>D1</b>: the baseline mascot has <b>five silhouettes for eighteen agents</b>, so an
+avatar-only picker genuinely cannot distinguish <code>chief</code> from <code>watchdog</code> — the name has to stay
+somewhere, or D1 needs the richer avatars behind it.</p>
+<div class="box">
+  <div class="lab">D1 · avatar only, name on hover — tightest, but ambiguous with today's 5 blobs</div>
+  <div class="p1"><span class="o on" title="Researcher"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8-1.8-3.8-1.8-7.8.3-6.3 1.8-7.8 3.8-1.8 7-1.8Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o on" title="Briefer"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Prospector"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Analyst"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.5 3 .8 4.6-.7 1.6-2.5 1.7-3.8 2.8-1.3 1.1-1.8 2.9-3.5 3.2-1.7.3-2.8-1.2-4.5-1.5-1.7-.3-3.4.5-4.5-.9-1.1-1.4-.1-3-.5-4.6C4 12 2.5 11 2.7 9.3 3 7.6 4.7 7.2 5.8 6c1.1-1.3 1.2-3.1 2.9-3.6 1.2-.3 2.2.2 3.3-.1Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Social"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8-1.8-3.8-1.8-7.8.3-6.3 1.8-7.8 3.8-1.8 7-1.8Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Support"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2c1.7 0 2.2 1.6 3.7 2 1.5.3 3-.5 4 .8s.2 2.7.9 4.1c.7 1.3 2.2 2 2.2 3.6s-1.5 2.3-2.2 3.6c-.7 1.4.2 2.9-.9 4.1-1 1.3-2.5.5-4 .9-1.5.3-2 1.9-3.7 1.9s-2.2-1.6-3.7-2c-1.5-.3-3 .5-4-.8s-.2-2.7-.9-4.1C2.7 14.8 1.2 14.1 1.2 12.5S2.7 10.2 3.4 8.9c.7-1.4-.2-2.9.9-4.1 1-1.3 2.5-.5 4-.9C9.8 3.6 10.3 2 12 2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Chief"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Librarian"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.5 3 .8 4.6-.7 1.6-2.5 1.7-3.8 2.8-1.3 1.1-1.8 2.9-3.5 3.2-1.7.3-2.8-1.2-4.5-1.5-1.7-.3-3.4.5-4.5-.9-1.1-1.4-.1-3-.5-4.6C4 12 2.5 11 2.7 9.3 3 7.6 4.7 7.2 5.8 6c1.1-1.3 1.2-3.1 2.9-3.6 1.2-.3 2.2.2 3.3-.1Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Writer"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span><span class="o" title="Editor"><span class="bl" style="width:26px;height:26px"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span></span></div>
+  <div class="lab" style="margin-top:24px">D2 · pill: avatar + name on one line — my pick</div>
+  <div class="p2"><label class="on"><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8-1.8-3.8-1.8-7.8.3-6.3 1.8-7.8 3.8-1.8 7-1.8Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Researcher</label><label class="on"><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Briefer</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Prospector</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.5 3 .8 4.6-.7 1.6-2.5 1.7-3.8 2.8-1.3 1.1-1.8 2.9-3.5 3.2-1.7.3-2.8-1.2-4.5-1.5-1.7-.3-3.4.5-4.5-.9-1.1-1.4-.1-3-.5-4.6C4 12 2.5 11 2.7 9.3 3 7.6 4.7 7.2 5.8 6c1.1-1.3 1.2-3.1 2.9-3.6 1.2-.3 2.2.2 3.3-.1Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Analyst</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8-1.8-3.8-1.8-7.8.3-6.3 1.8-7.8 3.8-1.8 7-1.8Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Social</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2c1.7 0 2.2 1.6 3.7 2 1.5.3 3-.5 4 .8s.2 2.7.9 4.1c.7 1.3 2.2 2 2.2 3.6s-1.5 2.3-2.2 3.6c-.7 1.4.2 2.9-.9 4.1-1 1.3-2.5.5-4 .9-1.5.3-2 1.9-3.7 1.9s-2.2-1.6-3.7-2c-1.5-.3-3 .5-4-.8s-.2-2.7-.9-4.1C2.7 14.8 1.2 14.1 1.2 12.5S2.7 10.2 3.4 8.9c.7-1.4-.2-2.9.9-4.1 1-1.3 2.5-.5 4-.9C9.8 3.6 10.3 2 12 2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Support</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Chief</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.5 3 .8 4.6-.7 1.6-2.5 1.7-3.8 2.8-1.3 1.1-1.8 2.9-3.5 3.2-1.7.3-2.8-1.2-4.5-1.5-1.7-.3-3.4.5-4.5-.9-1.1-1.4-.1-3-.5-4.6C4 12 2.5 11 2.7 9.3 3 7.6 4.7 7.2 5.8 6c1.1-1.3 1.2-3.1 2.9-3.6 1.2-.3 2.2.2 3.3-.1Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Librarian</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Writer</label><label class=""><span class="bl" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Editor</label></div>
+  <div class="lab" style="margin-top:24px">D3 · tiny tile, 62px — closest to what you had, ~40% the height</div>
+  <div class="p3"><label class="on"><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8-1.8-3.8-1.8-7.8.3-6.3 1.8-7.8 3.8-1.8 7-1.8Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Researcher</label><label class="on"><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Briefer</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Prospector</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.5 3 .8 4.6-.7 1.6-2.5 1.7-3.8 2.8-1.3 1.1-1.8 2.9-3.5 3.2-1.7.3-2.8-1.2-4.5-1.5-1.7-.3-3.4.5-4.5-.9-1.1-1.4-.1-3-.5-4.6C4 12 2.5 11 2.7 9.3 3 7.6 4.7 7.2 5.8 6c1.1-1.3 1.2-3.1 2.9-3.6 1.2-.3 2.2.2 3.3-.1Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Analyst</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8-1.8-3.8-1.8-7.8.3-6.3 1.8-7.8 3.8-1.8 7-1.8Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Social</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2c1.7 0 2.2 1.6 3.7 2 1.5.3 3-.5 4 .8s.2 2.7.9 4.1c.7 1.3 2.2 2 2.2 3.6s-1.5 2.3-2.2 3.6c-.7 1.4.2 2.9-.9 4.1-1 1.3-2.5.5-4 .9-1.5.3-2 1.9-3.7 1.9s-2.2-1.6-3.7-2c-1.5-.3-3 .5-4-.8s-.2-2.7-.9-4.1C2.7 14.8 1.2 14.1 1.2 12.5S2.7 10.2 3.4 8.9c.7-1.4-.2-2.9.9-4.1 1-1.3 2.5-.5 4-.9C9.8 3.6 10.3 2 12 2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Support</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Chief</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.5 3 .8 4.6-.7 1.6-2.5 1.7-3.8 2.8-1.3 1.1-1.8 2.9-3.5 3.2-1.7.3-2.8-1.2-4.5-1.5-1.7-.3-3.4.5-4.5-.9-1.1-1.4-.1-3-.5-4.6C4 12 2.5 11 2.7 9.3 3 7.6 4.7 7.2 5.8 6c1.1-1.3 1.2-3.1 2.9-3.6 1.2-.3 2.2.2 3.3-.1Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Librarian</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Writer</label><label class=""><span class="bl" style="width:22px;height:22px"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span>Editor</label></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)">
+    <button class="btn primary sm">Copy to 2 agents</button>
+    <button class="btn sm ghost">Select all 18</button>
+    <span class="note" style="margin:0 0 0 auto">Writes into each agent's own .env</span>
+  </div>
+</div>
+
+<h2>Vault · B3 — simplified <span class="n">a badge, and a click</span></h2>
+<p class="note">No bars, no inline key chips. An agent either has what its connectors need or it does not, and a
+<b>!</b> on the avatar says which. Everything else moves into the modal, so the list stays a list. Agents needing
+something sort to the top — the badge tells you which, the order means you do not hunt.</p>
+<div class="a3"><div class="a3-r"><span class="bl" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg><i class="bang">!</i></span><div class="a3-t"><b>Chief</b><em>Gmail, Sheets, Slack</em></div><span class="misslbl">needs credentials</span><span class="chev">›</span></div><div class="a3-r"><span class="bl" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg><i class="bang">!</i></span><div class="a3-t"><b>Docsmith</b><em>Gmail, Sheets, Files</em></div><span class="misslbl">needs credentials</span><span class="chev">›</span></div><div class="a3-r"><span class="bl" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8-1.8-3.8-1.8-7.8.3-6.3 1.8-7.8 3.8-1.8 7-1.8Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg><i class="bang">!</i></span><div class="a3-t"><b>Social</b><em>Files, Slack</em></div><span class="misslbl">needs credentials</span><span class="chev">›</span></div><div class="a3-r"><span class="bl" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 2c1.7 0 2.2 1.6 3.7 2 1.5.3 3-.5 4 .8s.2 2.7.9 4.1c.7 1.3 2.2 2 2.2 3.6s-1.5 2.3-2.2 3.6c-.7 1.4.2 2.9-.9 4.1-1 1.3-2.5.5-4 .9-1.5.3-2 1.9-3.7 1.9s-2.2-1.6-3.7-2c-1.5-.3-3 .5-4-.8s-.2-2.7-.9-4.1C2.7 14.8 1.2 14.1 1.2 12.5S2.7 10.2 3.4 8.9c.7-1.4-.2-2.9.9-4.1 1-1.3 2.5-.5 4-.9C9.8 3.6 10.3 2 12 2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span><div class="a3-t"><b>Support</b><em>Gmail, Files</em></div><span class="okdot">ready</span><span class="chev">›</span></div><div class="a3-r"><span class="bl" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2.3 2.5-3.4 4.2-1.1 1.7-2.4 3-5 3s-4.2-1.1-5.5-2.8c-1.2-1.6-3.2-2-3.6-4.3-.3-2 .9-3.1.7-5.1-.2-2.3 1-3.4 3-4C9.2 4.1 9.5 2.2 12 2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span><div class="a3-t"><b>Briefer</b><em>Gmail, Files</em></div><span class="okdot">ready</span><span class="chev">›</span></div><div class="a3-r"><span class="bl" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.5 3 .8 4.6-.7 1.6-2.5 1.7-3.8 2.8-1.3 1.1-1.8 2.9-3.5 3.2-1.7.3-2.8-1.2-4.5-1.5-1.7-.3-3.4.5-4.5-.9-1.1-1.4-.1-3-.5-4.6C4 12 2.5 11 2.7 9.3 3 7.6 4.7 7.2 5.8 6c1.1-1.3 1.2-3.1 2.9-3.6 1.2-.3 2.2.2 3.3-.1Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span><div class="a3-t"><b>Analyst</b><em>No accounts</em></div><span class="okdot">ready</span><span class="chev">›</span></div>
+  <div class="a3-r" style="justify-content:center;cursor:default">
+    <button class="btn sm ghost">Show the other 12</button></div>
+</div>
+
+<h2>The modal <span class="n">click any agent · what it has, and what is missing</span></h2>
+<p class="note">Two states. The credential it already holds is shown masked and can be replaced; the missing one is
+an input right there, so fixing it never means leaving for another screen. "Copy from another agent" exists because
+eight agents already hold Gmail — retyping a password you have already stored is not a good ask.</p>
+<div class="cols2">
+  <div><div class="lab">Incomplete — 1 saved, 2 missing</div>
+  <div class="md-scrim"><div class="md">
+    <div class="md-h"><span class="bl" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg><i class="bang">!</i></span><div><b>Chief</b><em>Gmail · Google Sheets · Slack</em></div>
+      <button class="btn sm ghost" style="margin-left:auto">✕</button></div>
+    <div class="md-b">
+      <div class="md-r"><div class="md-k"><b>GMAIL_APP_PASSWORD</b><em>Gmail · saved on this agent</em></div>
+        <span class="mask">••••4f21</span><button class="btn sm ghost">Replace</button></div>
+      <div class="md-r"><div class="md-k"><b>GOOGLE_SERVICE_ACCOUNT_JSON</b><em>Google Sheets · missing</em>
+        <input class="md-in" placeholder="Paste the service-account JSON"></div></div>
+      <div class="md-r"><div class="md-k"><b>SLACK_BOT_TOKEN</b>
+        <em>Slack · referenced as <code>${SLACK_BOT_TOKEN}</code> but never set</em>
+        <input class="md-in" placeholder="xoxb-…"></div></div>
+    </div>
+    <div class="md-f"><button class="btn primary sm">Save 2 credentials</button>
+      <button class="btn sm ghost">Copy from another agent</button>
+      <span class="hint" style="margin-left:auto;font-size:11px;color:var(--text-3)">Stored in Chief's own .env</span></div>
+  </div></div></div>
+
+  <div><div class="lab">Complete — nothing to do</div>
+  <div class="md-scrim"><div class="md">
+    <div class="md-h"><span class="bl" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M12 2c1.7 0 2.2 1.6 3.7 2 1.5.3 3-.5 4 .8s.2 2.7.9 4.1c.7 1.3 2.2 2 2.2 3.6s-1.5 2.3-2.2 3.6c-.7 1.4.2 2.9-.9 4.1-1 1.3-2.5.5-4 .9-1.5.3-2 1.9-3.7 1.9s-2.2-1.6-3.7-2c-1.5-.3-3 .5-4-.8s-.2-2.7-.9-4.1C2.7 14.8 1.2 14.1 1.2 12.5S2.7 10.2 3.4 8.9c.7-1.4-.2-2.9.9-4.1 1-1.3 2.5-.5 4-.9C9.8 3.6 10.3 2 12 2Z" fill="#111"/><ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/></svg></span><div><b>Support</b><em>Gmail · Files</em></div>
+      <button class="btn sm ghost" style="margin-left:auto">✕</button></div>
+    <div class="md-b">
+      <div class="md-r"><div class="md-k"><b>GMAIL_ADDRESS</b><em>Gmail · saved on this agent</em></div>
+        <span class="mask">hamzasepal@…</span><button class="btn sm ghost">Replace</button></div>
+      <div class="md-r"><div class="md-k"><b>GMAIL_APP_PASSWORD</b><em>Gmail · saved on this agent</em></div>
+        <span class="mask">••••4f21</span><button class="btn sm ghost">Replace</button></div>
+      <div class="md-r"><div class="md-k"><b>Files</b><em>Its own workspace folder · no credential needed</em></div>
+        <span class="okdot">ready</span></div>
+    </div>
+    <div class="md-f"><span class="okdot">Everything its connectors need is here</span>
+      <button class="btn sm ghost" style="margin-left:auto">Add another key</button></div>
+  </div></div></div>
+</div>
+
+<h2>Vault · A — credential first <span class="n">rows are keys; you see who actually holds each one</span></h2>
+<p class="note">Answers the question you asked for: which agents hold this credential. Only holders are shown — an
+18-wide row of empty slots would bury the two that matter. <b>M</b> is the machine itself (gateways and the default
+agent), which is a different reader, not a parent.</p>
+<div class="vt">
+  <div class="vt-h"><span class="vt-k" style="flex:0 0 268px">Key</span><span style="flex:1">Stored on</span><span>Actions</span></div>
+  <div class="vt-r"><div class="vt-k"><b>GMAIL_APP_PASSWORD</b><em>Gmail · 8 agents</em></div>
+    <div class="vt-who"><span class="av" title="briefer">B</span><span class="av" title="chief">C</span><span class="av" title="compliance">C</span><span class="av" title="docsmith">D</span><span class="av" title="ghostwriter">G</span><span class="av" title="recruiter">R</span><span class="av" title="support">S</span><span class="av" title="watchdog">W</span></div>
+    <div class="vt-a"><button class="btn sm">Give to more</button><button class="btn sm ghost">Replace</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b>OPENROUTER_API_KEY</b><em>Model access · everywhere</em></div>
+    <div class="vt-who"><span class="av m" title="Machine — gateways and the default agent">M</span><span class="av" title="analyst">A</span><span class="av" title="briefer">B</span><span class="av" title="chief">C</span><span class="av" title="compliance">C</span><span class="av" title="docsmith">D</span><span class="av" title="editor">E</span><span class="vt-more">+12</span></div>
+    <div class="vt-a"><span class="chipn">18 of 18</span><button class="btn sm ghost">Replace</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b>GOOGLE_SERVICE_ACCOUNT_JSON</b><em>Google Sheets</em></div>
+    <div class="vt-who"><span class="vt-warn">Not stored — 6 agents need it</span></div>
+    <div class="vt-a"><button class="btn primary sm">Add</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b>SERPER_API_KEY</b><em>Web search</em></div>
+    <div class="vt-who"><span class="av m" title="Machine — gateways and the default agent">M</span><span class="vt-warn" style="margin-left:8px">Machine only — no agent can read it</span></div>
+    <div class="vt-a"><button class="btn primary sm">Give to agents</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b>TELEGRAM_BOT_TOKEN</b><em>Gateway · delivery channel</em></div>
+    <div class="vt-who"><span class="av m" title="Machine — gateways and the default agent">M</span><span class="vt-none" style="margin-left:8px">Correct here — the gateway reads it, not agents</span></div>
+    <div class="vt-a"><button class="btn sm ghost">Replace</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b>SLACK_BOT_TOKEN</b><em>Slack</em></div>
+    <div class="vt-who"><span class="vt-warn">Referenced by 2 agents as <code>${SLACK_BOT_TOKEN}</code> but never set</span></div>
+    <div class="vt-a"><button class="btn primary sm">Add</button></div></div>
+</div>
+
+<h2>Vault · B — agent first <span class="n">rows are agents; what can this one actually reach</span></h2>
+<p class="note">The same data transposed. Better for "why did Chief fail" than for "who has my Gmail password".
+Worth having as a tab rather than a separate screen.</p>
+<div class="vt">
+  <div class="vt-h"><span class="vt-k" style="flex:0 0 268px">Agent</span><span style="flex:1">Holds</span><span>Actions</span></div>
+  <div class="vt-r"><div class="vt-k"><b style="font-family:inherit">Machine</b><em>Gateways + default agent</em></div>
+    <div class="vt-who"><span class="chipn">OPENROUTER_API_KEY</span><span class="chipn">SERPER_API_KEY</span>
+      <span class="chipn">TELEGRAM_BOT_TOKEN</span><span class="vt-more">+35</span></div>
+    <div class="vt-a"><button class="btn sm ghost">Open</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b style="font-family:inherit">Support</b><em>Gmail, Files</em></div>
+    <div class="vt-who"><span class="chipn">GMAIL_ADDRESS</span><span class="chipn">GMAIL_APP_PASSWORD</span>
+      <span class="chipn">OPENROUTER_API_KEY</span></div>
+    <div class="vt-a"><button class="btn sm">Add key</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b style="font-family:inherit">Chief</b><em>Gmail, Sheets, Slack</em></div>
+    <div class="vt-who"><span class="chipn">GMAIL_ADDRESS</span><span class="chipn">GMAIL_APP_PASSWORD</span>
+      <span class="chipn">OPENROUTER_API_KEY</span>
+      <span class="vt-warn" style="margin-left:6px">missing 2 its connectors need</span></div>
+    <div class="vt-a"><button class="btn primary sm">Fix</button></div></div>
+  <div class="vt-r"><div class="vt-k"><b style="font-family:inherit">Analyst</b><em>No accounts</em></div>
+    <div class="vt-who"><span class="chipn">OPENROUTER_API_KEY</span>
+      <span class="vt-none" style="margin-left:6px">nothing else needed</span></div>
+    <div class="vt-a"><button class="btn sm ghost">Open</button></div></div>
+</div>
+
+<h2>Vault · C — matrix <span class="n">every key against every agent</span></h2>
+<p class="note">Densest, and the only one where a gap is visible without reading. Does not scale past ~12 agents on a
+laptop, so it earns its place as a "check my whole setup" view rather than the default.</p>
+<div class="box" style="overflow-x:auto">
+<table class="mx"><thead><tr><th class="k">Key</th>
+<th>Ana</th><th>Bri</th><th>Chi</th><th>Com</th><th>Doc</th><th>Edi</th><th>Emp</th><th>Gho</th><th>Lib</th><th>Ops</th><th>M</th></tr></thead><tbody>
+<tr><td class="k">GMAIL_APP_PASSWORD</td><td><span class="dot n"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot y"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td></tr><tr><td class="k">OPENROUTER_API_KEY</td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td><td><span class="dot y"></span></td></tr><tr><td class="k">GOOGLE_SERVICE_ACCOUNT_JSON</td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot w"></span></td><td><span class="dot n"></span></td><td><span class="dot w"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot w"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td></tr><tr><td class="k">SLACK_BOT_TOKEN</td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot w"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td></tr><tr><td class="k">SERPER_API_KEY</td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot n"></span></td><td><span class="dot y"></span></td></tr>
+</tbody></table>
+<div style="display:flex;gap:16px;margin-top:14px;font-size:11.5px;color:var(--text-3)">
+  <span><span class="dot y" style="width:10px;height:10px;vertical-align:-1px"></span> stored</span>
+  <span><span class="dot w" style="width:10px;height:10px;vertical-align:-1px"></span> needed, missing</span>
+  <span><span class="dot n" style="width:10px;height:10px;vertical-align:-1px"></span> not needed</span>
+</div></div>
+
+<h2>Vault · D — two pane <span class="n">list on the left, one credential's whole story on the right</span></h2>
+<p class="note">Best for the action you asked about: taking one credential and deciding exactly who gets it. The
+propagate button says what it does — it <em>copies</em>, because there is no inheritance to switch on.</p>
+<div class="tp">
+  <div class="tp-l">
+    <div class="tp-i">GMAIL_APP_PASSWORD<span>8 agents</span></div>
+    <div class="tp-i on">SERPER_API_KEY<span>machine only</span></div>
+    <div class="tp-i">OPENROUTER_API_KEY<span>18 agents + machine</span></div>
+    <div class="tp-i">GOOGLE_SERVICE_ACCOUNT_JSON<span>not stored</span></div>
+    <div class="tp-i">SLACK_BOT_TOKEN<span>not stored</span></div>
+  </div>
+  <div class="tp-r">
+    <div style="display:flex;align-items:center;gap:10px">
+      <b style="font-family:ui-monospace,monospace;font-size:13px">SERPER_API_KEY</b>
+      <span class="mask">••••••••3f9c</span>
+      <button class="btn sm ghost" style="margin-left:auto">Reveal</button>
+      <button class="btn sm ghost">Remove</button>
+    </div>
+    <p class="cg-p" style="margin:12px 0 0">Stored on the machine. <b>No agent can read it</b> — a profile loads only
+      its own <code>.env</code>, so web-search playbooks will fail with a missing key until it is copied to the agents
+      that need it.</p>
+    <div class="tp-grid">
+      <label class="tp-ag has"><input type="checkbox" checked> Researcher</label>
+      <label class="tp-ag has"><input type="checkbox" checked> Briefer</label>
+      <label class="tp-ag"><input type="checkbox"> Prospector</label>
+      <label class="tp-ag"><input type="checkbox"> Analyst</label>
+      <label class="tp-ag"><input type="checkbox"> Social</label>
+      <label class="tp-ag"><input type="checkbox"> Support</label>
+    </div>
+    <div class="cf-foot" style="margin-top:16px">
+      <button class="btn primary sm">Copy to 2 selected agents</button>
+      <button class="btn sm ghost">Select all 18</button>
+      <span class="hint" style="margin-left:auto">Writes into each agent's own .env</span>
+    </div>
+  </div>
+</div>
+
+<h2>Playbooks <span class="n">the state the two-level model adds</span></h2>
+<p class="note">A role can be fully connected while one of its playbooks still cannot run, because that playbook needs
+something extra. A dead toggle would be the wrong answer — the row offers the missing thing instead.</p>
+<div class="box">
+  <div class="pb"><div class="tg on"><i></i></div><div class="pb-t"><b>Morning inbox digest</b>
+    <em>Weekdays 9:00 · reads Gmail · posts to Slack</em></div><span class="ready">Running</span></div>
+  <div class="pb"><div class="tg"><i></i></div><div class="pb-t"><b>Draft replies for review</b>
+    <em>Weekdays 9:15 · reads Gmail · leaves drafts in Gmail</em></div><button class="btn sm">Turn on</button></div>
+  <div class="pb pb-blocked"><div class="tg off-disabled"><i></i></div><div class="pb-t"><b>Post the digest to Telegram</b>
+    <em>Needs the Telegram channel before it can deliver</em></div>
+    <span class="needs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Needs Telegram</span>
+    <button class="btn primary sm">Set up</button></div>
+  <div class="pb pb-blocked"><div class="tg off-disabled"><i></i></div><div class="pb-t"><b>Log spend to a sheet</b>
+    <em>Needs Google Sheets credentials</em></div>
+    <span class="needs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Needs keys</span>
+    <button class="btn primary sm">Add</button></div>
+</div>
+
+<h2>On the Hire card <span class="n">B as the summary, before you commit</span></h2>
+<div class="cols3">
+  <div><div class="lab">Nothing set up yet</div><div class="box" style="padding:0">
+    <div style="padding:16px 18px 0"><div class="strip"><span class="plate dim"><svg><use href="#b-gmail"/></svg><i class="badge add">+</i></span><span class="plate dim"><svg><use href="#b-slack"/></svg><i class="badge add">+</i></span></div></div>
+    <div style="padding:14px 18px 0"><b style="font-size:15px">Inbox Manager</b>
+      <p style="margin:5px 0 0;font-size:12.5px;color:var(--text-2)">Triages the inbox and drafts replies for review</p></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:14px 18px 16px;border-top:1px dashed var(--border);margin-top:14px">
+      <span style="font-size:11px;color:var(--text-3);border:1px solid var(--border);border-radius:999px;padding:3px 10px">2 one-click</span>
+      <button class="btn primary sm" style="margin-left:auto">Hire</button></div></div></div>
+  <div><div class="lab">Needs credentials — say so before hiring</div><div class="box" style="padding:0">
+    <div style="padding:16px 18px 0"><div class="strip"><span class="plate dim"><svg><use href="#b-sheets"/></svg><i class="badge warn">!</i></span><span class="plate dim"><svg><use href="#b-gmail"/></svg><i class="badge add">+</i></span></div></div>
+    <div style="padding:14px 18px 0"><b style="font-size:15px">Bookkeeper</b>
+      <p style="margin:5px 0 0;font-size:12.5px;color:var(--text-2)">Logs receipts, tracks spend, chases unpaid invoices</p></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:14px 18px 16px;border-top:1px dashed var(--border);margin-top:14px">
+      <span style="font-size:11px;color:var(--warning);border:1px solid var(--warn-border);border-radius:999px;padding:3px 10px">1 needs keys</span>
+      <button class="btn primary sm" style="margin-left:auto">Hire</button></div></div></div>
+  <div><div class="lab">Already hired, everything ready</div><div class="box" style="padding:0;opacity:.72">
+    <div style="padding:16px 18px 0"><div class="strip"><span class="plate"><svg><use href="#b-gmail"/></svg><i class="badge ok">✓</i></span><span class="plate"><svg><use href="#b-slack"/></svg><i class="badge ok">✓</i></span></div></div>
+    <div style="padding:14px 18px 0"><b style="font-size:15px">Researcher</b>
+      <p style="margin:5px 0 0;font-size:12.5px;color:var(--text-2)">Researches your market: competitors, launches, pricing</p></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:14px 18px 16px;border-top:1px dashed var(--border);margin-top:14px">
+      <span style="font-size:11px;color:var(--text-3);border:1px solid var(--border);border-radius:999px;padding:3px 10px">RESEARCH</span>
+      <span style="margin-left:auto;font-size:11.5px;color:var(--text-3)">On your team</span></div></div></div>
+</div>
+</div>

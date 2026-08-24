@@ -1,0 +1,37 @@
+{
+  "_comment": "Business context an agent cannot work without, which is NOT a credential. SEO Agent is the clearest case: its core path needs zero API keys, but it cannot cluster anything without knowing which site it works on and roughly what the business sells. Those are two plain questions, not a vault entry. Each field is written into the agent's own MEMORY.md inside a managed block, because MEMORY.md is the file it actually loads on every run — putting these in .env would satisfy a checker while leaving the agent none the wiser.",
+  "seo-agent": [
+    {
+      "id": "site",
+      "label": "Your website",
+      "question": "Which site should it work on?",
+      "placeholder": "imagine.art",
+      "required": true,
+      "memory_line": "Target site (read-only, never publish to it): {value}"
+    },
+    {
+      "id": "offering",
+      "label": "What you sell",
+      "question": "In one line, what does the business sell, and to whom?",
+      "placeholder": "AI image and video generation tools for creators and marketers",
+      "required": true,
+      "memory_line": "What the business sells: {value}"
+    },
+    {
+      "id": "seeds",
+      "label": "Starting topics",
+      "question": "A few topics or search terms to start from (comma separated)",
+      "placeholder": "ai image generator, text to video, ai headshots",
+      "required": true,
+      "memory_line": "Seed keywords to cluster from: {value}"
+    },
+    {
+      "id": "competitors",
+      "label": "Known competitors",
+      "question": "Any competitor domains to watch? Leave blank and it will find them from the SERP.",
+      "placeholder": "midjourney.com, leonardo.ai",
+      "required": false,
+      "memory_line": "Competitors named by the owner: {value}"
+    }
+  ]
+}

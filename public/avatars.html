@@ -1,0 +1,238 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Agent avatars — experiment</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  body { background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, system-ui, sans-serif; margin: 0; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 32px 120px; }
+  h1 { font-size: 24px; letter-spacing: -.02em; margin: 0 0 6px; }
+  .lede { color: var(--text-2); font-size: 13.5px; margin: 0 0 30px; max-width: 74ch; }
+  h2 { font-size: 15px; margin: 46px 0 4px; letter-spacing: -.01em; }
+  h2 .n { color: var(--text-3); font-weight: 400; font-size: 12.5px; margin-left: 8px; }
+  .note { color: var(--text-3); font-size: 12.5px; margin: 0 0 18px; max-width: 76ch; }
+  .box { border: 1px solid var(--border); border-radius: 14px; padding: 20px; background: var(--surface-2,#fff); }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
+  .cell { text-align: center; width: 84px; }
+  .cell small { display: block; font-size: 10.5px; color: var(--text-3); margin-top: 7px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sizes { display: flex; align-items: center; gap: 14px; }
+  .bad { color: var(--danger); font-weight: 600; }
+  .good { color: var(--success); font-weight: 600; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .tp { display: grid; grid-template-columns: 260px 1fr; border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; }
+  .tp-l { border-right: 1px solid var(--border); background: var(--surface); }
+  .tp-i { padding: 11px 14px; font-family: ui-monospace, monospace; font-size: 11.5px; }
+  .tp-i + .tp-i { border-top: 1px solid var(--border); }
+  .tp-i.on { background: var(--surface-brand); box-shadow: inset 2px 0 0 var(--brand); }
+  .tp-i span { display: block; font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+  .tp-r { padding: 18px 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(96px,1fr)); gap: 10px; margin-top: 12px; }
+  .pick { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 6px;
+    border: 1px solid var(--border); border-radius: 11px; font-size: 11.5px; cursor: pointer; }
+  .pick.has { border-color: var(--success); background: color-mix(in srgb, var(--success) 8%, transparent); }
+  .pick.has::after { content: "✓"; position: absolute; }
+  .av-w { position: relative; display: inline-grid; place-items: center; flex: none; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed var(--border-2); }
+</style>
+<div class="wrap">
+<h1>Agent avatars</h1>
+<p class="lede">Every agent a user hires needs an identity that survives at <b>20px in a vault chip</b> and at
+<b>72px on its own page</b>. Those are different jobs, which is the core finding here: one artefact cannot do both.
+All of these are deterministic from the agent's <em>name</em>, so an avatar never changes when the roster does.</p>
+
+<div id="out"></div>
+</div>
+<script>
+const NAMES = ["analyst","briefer","chief","compliance","docsmith","editor","employee","ghostwriter",
+  "librarian","ops","prospector","recruiter","researcher","social","support","validator","watchdog","writer"];
+
+/* Stable hash — the name, never the roster position. The current build indexes
+   into the profile list, so hiring someone alphabetically early silently
+   reassigns every existing agent's face. */
+function h32(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+const pick = (s,salt,arr) => arr[h32(s+"|"+salt) % arr.length];
+
+/* ---------- shared palette: vivid, brand-adjacent, harmonised ---------- */
+const PAL = [
+  ["#7C3AED","#C4B5FD"],["#4F46E5","#A5B4FC"],["#2563EB","#93C5FD"],["#0891B2","#67E8F9"],
+  ["#0D9488","#5EEAD4"],["#16A34A","#86EFAC"],["#65A30D","#BEF264"],["#CA8A04","#FDE68A"],
+  ["#EA580C","#FDBA74"],["#DC2626","#FCA5A5"],["#DB2777","#F9A8D4"],["#9333EA","#E9D5FF"],
+];
+
+/* ---------- BASELINE: what ships today ---------- */
+const BLOBS_NOW = [
+ "M12 2.2c2.6 0 3.3 1.8 5.3 2.4 2 .6 3.5 1.5 3.2 3.9-.3 2.2 1 3.1.6 5.2-.4 2.3-2 2.4-3.6 3.4-1.6 1-2.2 2.7-4.5 2.7s-3-1.7-4.6-2.7c-1.6-1-3.2-1.1-3.6-3.4-.4-2.1.9-3 .6-5.2-.3-2.4 1.2-3.3 3.2-3.9C10.7 4 11.4 2.2 12 2.2Z",
+ "M12 2.6c1.4 0 2.2 1 3 2.2l5.6 8.6c.8 1.2 1.2 2.3.6 3.6-.7 1.5-2 2-3.5 2.2-3.8.5-7.6.5-11.4 0-1.5-.2-2.8-.7-3.5-2.2-.6-1.3-.2-2.4.6-3.6L9 4.8c.8-1.2 1.6-2.2 3-2.2Z",
+ "M12 2c1.7 0 2.2 1.6 3.7 2 1.5.3 3-.5 4 .8s.2 2.7.9 4.1c.7 1.3 2.2 2 2.2 3.6s-1.5 2.3-2.2 3.6c-.7 1.4 0 2.8-.9 4.1s-2.5.5-4 .8c-1.5.4-2 2-3.7 2s-2.2-1.6-3.7-2c-1.5-.3-3 .5-4-.8s-.2-2.7-.9-4.1C2.7 14.8 1.2 14.1 1.2 12.5s1.5-2.3 2.2-3.6c.7-1.4 0-2.8.9-4.1s2.5-.5 4-.8C9.8 3.6 10.3 2 12 2Z",
+ "M12 2.4c3.2 0 5.5.3 7 1.8s1.8 3.8 1.8 7.8-.3 6.3-1.8 7.8-3.8 1.8-7 1.8-5.5-.3-7-1.8S3.2 16 3.2 12s.3-6.3 1.8-7.8S8.8 2.4 12 2.4Z",
+ "M12 2.3c1.9-.4 2.9 1.2 4.6 1.7 1.7.4 3.5-.2 4.4 1.4.9 1.5-.3 2.9-.2 4.6.1 1.7 1.3 3 .4 4.5-.9 1.5-2.7 1.2-4.1 2.2-1.4 1-2.1 2.9-3.9 2.9s-2.5-1.9-3.9-2.9c-1.4-1-3.2-.7-4.1-2.2-.9-1.5.3-2.8.4-4.5.1-1.7-1.1-3.1-.2-4.6.9-1.6 2.7-1 4.4-1.4C9.5 3.5 10.5 1.9 12 2.3Z"];
+const EYES = `<ellipse cx="9.9" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.55" ry="2.5" fill="#fff"/>`;
+function avNow(name,size,roster){
+  const idx = (roster || NAMES).indexOf(name);
+  const d = BLOBS_NOW[(idx>=0?idx:h32(name))%BLOBS_NOW.length];
+  return `<span class="av-w" style="width:${size}px;height:${size}px"><svg viewBox="0 0 24 24"
+    style="width:${Math.round(size*.58)}px;height:${Math.round(size*.58)}px"><path d="${d}" fill="#111"/>${EYES}</svg></span>`;
+}
+
+/* ---------- A · PROCEDURAL v2 — silhouette x duotone x eyes x accent ---------- */
+const EYE_STYLES = [
+  `<ellipse cx="9.9" cy="11.6" rx="1.5" ry="2.4" fill="#fff"/><ellipse cx="14.1" cy="11.6" rx="1.5" ry="2.4" fill="#fff"/>`,
+  `<circle cx="9.9" cy="11.8" r="1.7" fill="#fff"/><circle cx="14.1" cy="11.8" r="1.7" fill="#fff"/>`,
+  `<rect x="8.5" y="10.2" width="2.8" height="3.2" rx="1.4" fill="#fff"/><rect x="12.7" y="10.2" width="2.8" height="3.2" rx="1.4" fill="#fff"/>`,
+  `<path d="M8.4 11.4q1.5-1.6 3 0" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M12.6 11.4q1.5-1.6 3 0" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+];
+const ACCENTS = ["",
+  `<circle cx="12" cy="2.6" r="1.25" fill="currentColor"/>`,
+  `<path d="M17.8 4.6l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor"/>`,
+  `<path d="M5.4 5.2v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`];
+function avA(name,size){
+  const [c1,c2] = pick(name,"pal",PAL);
+  const d = pick(name,"blob",BLOBS_NOW), e = pick(name,"eye",EYE_STYLES), ac = pick(name,"acc",ACCENTS);
+  const id = "g"+h32(name).toString(36);
+  const inner = Math.round(size*.62);
+  return `<span class="av-w" style="width:${size}px;height:${size}px;border-radius:50%;
+      background:linear-gradient(145deg,${c2}55,${c2}22);color:${c1}">
+    <svg viewBox="0 0 24 24" style="width:${inner}px;height:${inner}px;overflow:visible">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c1}" stop-opacity=".72"/></linearGradient></defs>
+      ${ac}<path d="${d}" fill="url(#${id})"/>${e}</svg></span>`;
+}
+
+/* ---------- B · ROLE GLYPH on a brand plate ---------- */
+const LU = {
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  briefcase:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9.5 4.1a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9 2 2 0 1 1 0 4z"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  usercheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+  headphones:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+  flask:'<path d="M10 2v7.5a2 2 0 0 1-.2.9L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5l-5.1-10.1a2 2 0 0 1-.2-.9V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+};
+const ROLE_ICON = { analyst:"chart", briefer:"megaphone", chief:"briefcase", compliance:"shield",
+  docsmith:"book", editor:"pencil", employee:"users", ghostwriter:"pencil", librarian:"folder",
+  ops:"settings", prospector:"target", recruiter:"usercheck", researcher:"search", social:"share",
+  support:"headphones", validator:"flask", watchdog:"chart", writer:"pencil" };
+function avB(name,size){
+  const [c1,c2] = pick(name,"pal",PAL);
+  const g = LU[ROLE_ICON[name] || "users"];
+  return `<span class="av-w" style="width:${size}px;height:${size}px;border-radius:${Math.round(size*.3)}px;
+      background:linear-gradient(150deg,${c1},${c2});color:#fff;box-shadow:0 1px 3px ${c1}55">
+    <svg viewBox="0 0 24 24" style="width:${Math.round(size*.55)}px;height:${Math.round(size*.55)}px"
+      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${g}</svg></span>`;
+}
+
+/* ---------- C · MONOGRAM on a mesh ---------- */
+function avC(name,size){
+  const [c1,c2] = pick(name,"pal",PAL);
+  return `<span class="av-w" style="width:${size}px;height:${size}px;border-radius:50%;
+      background:radial-gradient(at 30% 25%,${c2},${c1});color:#fff;
+      font:700 ${Math.round(size*.42)}px/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em">
+    ${name.slice(0,1).toUpperCase()}</span>`;
+}
+
+/* ---------- E · HYBRID: procedural small, illustrated large ---------- */
+function avE(name,size){
+  if (size < 40) return avA(name,size);
+  const [c1,c2] = pick(name,"pal",PAL);
+  const d = pick(name,"blob",BLOBS_NOW), e = pick(name,"eye",EYE_STYLES), ac = pick(name,"acc",ACCENTS);
+  const g = LU[ROLE_ICON[name] || "users"];
+  const id = "h"+h32(name).toString(36);
+  return `<span class="av-w" style="width:${size}px;height:${size}px;border-radius:50%;
+      background:radial-gradient(at 32% 22%,${c2},${c1});color:#fff;overflow:visible">
+    <svg viewBox="0 0 24 24" style="width:${Math.round(size*.66)}px;height:${Math.round(size*.66)}px;overflow:visible">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".82"/></linearGradient></defs>
+      ${ac}<path d="${d}" fill="url(#${id})"/>
+      <g fill="${c1}">${e.replace(/#fff/g,c1)}</g></svg>
+    <span style="position:absolute;right:-2px;bottom:-2px;width:${Math.round(size*.36)}px;height:${Math.round(size*.36)}px;
+      border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2);color:${c1}">
+      <svg viewBox="0 0 24 24" style="width:60%;height:60%" fill="none" stroke="currentColor"
+        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${g}</svg></span></span>`;
+}
+
+/* ---------- render ---------- */
+const uniq = (fn,size) => {
+  const seen = new Set(NAMES.map(n => {
+    const m = fn(n,size).replace(/id="[^"]*"|url\(#[^)]*\)/g,"");
+    return m;
+  }));
+  return seen.size;
+};
+const strip = (fn,size=44) => NAMES.map(n =>
+  `<div class="cell">${fn(n,size,NAMES)}<small>${n}</small></div>`).join("");
+
+const dirs = [
+  ["Baseline · what ships today", "avNow", avNow,
+   "Five silhouettes for eighteen agents, all filled the same black, differentiated only by outline. At 24px they are one shape. And because the variant is chosen by <b>position in the roster</b>, hiring anyone alphabetically early reassigns faces across the whole team."],
+  ["A · Procedural v2", "avA", avA,
+   "Same character family, but silhouette x palette x eye style x accent are all hashed from the name. 5 x 12 x 4 x 4 = 960 combinations, so eighteen agents collide essentially never — and colour is what carries the difference at small size, not outline."],
+  ["B · Role glyph on a brand plate", "avB", avB,
+   "Says what the agent <em>does</em> at a glance and is the most legible of any option at 20px. Loses the character/pet quality — these read as app icons, not teammates."],
+  ["C · Monogram on a mesh", "avC", avC,
+   "Cheapest and most legible. Also the most generic: this is the Linear/Vercel default and says nothing about the agent beyond its first letter. Two agents starting with the same letter lean entirely on colour."],
+  ["E · Hybrid — procedural body, role badge", "avE", avE,
+   "Character at large sizes with a role badge for meaning, falling back to A below 40px where a badge would be mud. This is the one I would ship."],
+];
+
+let html = "";
+for (const [title, key, fn, note] of dirs) {
+  const u = uniq(fn, 44);
+  html += `<h2>${title}<span class="n">${u} distinct of 18 ${u===18?'<span class="good">— no collisions</span>':`<span class="bad">— ${18-u} collide</span>`}</span></h2>
+    <p class="note">${note}</p>
+    <div class="box"><div class="row">${strip(fn)}</div>
+      <div class="sizes" style="margin-top:26px;padding-top:18px;border-top:1px solid var(--border)">
+        <span class="note" style="margin:0;width:150px">Same agent, every size it appears at:</span>
+        ${[20,24,34,44,72].map(s=>`<span title="${s}px">${fn("researcher",s,NAMES)}</span>`).join("")}
+        <span class="note" style="margin:0 0 0 auto">20 · 24 · 34 · 44 · 72</span>
+      </div>
+      <div class="sizes" style="margin-top:14px">
+        <span class="note" style="margin:0;width:150px">As a vault chip row:</span>
+        <span class="chips">${NAMES.slice(0,8).map(n=>fn(n,22,NAMES)).join("")}
+          <span class="note" style="margin:0">+10</span></span>
+      </div>
+    </div>`;
+}
+
+/* vault D, with avatars instead of names */
+html += `<h2>Vault · D with avatars<span class="n">your ask — faces, not names</span></h2>
+<p class="note">The pick-list becomes faces. Held agents read at a glance without you parsing eighteen words, and the
+row of who-already-has-it is scannable at 22px — which is exactly the size the baseline avatars fail at.</p>
+<div class="tp">
+  <div class="tp-l">
+    <div class="tp-i">GMAIL_APP_PASSWORD<span>8 agents</span></div>
+    <div class="tp-i on">SERPER_API_KEY<span>machine only</span></div>
+    <div class="tp-i">OPENROUTER_API_KEY<span>18 agents + machine</span></div>
+    <div class="tp-i">GOOGLE_SERVICE_ACCOUNT_JSON<span>not stored</span></div>
+  </div>
+  <div class="tp-r">
+    <div style="display:flex;align-items:center;gap:10px">
+      <b style="font-family:ui-monospace,monospace;font-size:13px">SERPER_API_KEY</b>
+      <span style="font-family:ui-monospace,monospace;font-size:11.5px;color:var(--text-3)">••••••••3f9c</span>
+      <button class="btn sm ghost" style="margin-left:auto">Reveal</button>
+      <button class="btn sm ghost">Remove</button>
+    </div>
+    <p class="note" style="margin:12px 0 0">Stored on the machine. <b>No agent can read it</b> — a profile loads only
+      its own <code>.env</code>. Pick who gets a copy:</p>
+    <div class="grid">
+      ${["researcher","briefer","prospector","analyst","social","support","chief","librarian"].map((n,i)=>
+        `<label class="pick${i<2?" has":""}">${avE(n,34)}${n[0].toUpperCase()+n.slice(1)}</label>`).join("")}
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:16px">
+      <button class="btn primary sm">Copy to 2 agents</button>
+      <button class="btn sm ghost">Select all 18</button>
+      <span class="note" style="margin:0 0 0 auto">Writes into each agent's own .env</span>
+    </div>
+  </div>
+</div>`;
+
+document.getElementById("out").innerHTML = html;
+</script>

@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/proxy?p=/api/:path*" },
+    { "source": "/local/:path*", "destination": "/api/proxy?p=/local/:path*" },
+    { "source": "/live-sse", "destination": "/api/proxy?p=/live-sse" }
+  ]
+}

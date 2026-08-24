@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chatly · Foreman</title>
+  <link rel="preconnect" href="https://rsms.me/" />
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="chatly">
+    <!-- far-left icon rail -->
+    <aside class="rail" data-theme="light">
+      <!-- Real Chatly mark. Geometry verbatim from chatly-web
+           packages/icons/src/chatly-logo/index.tsx (viewBox 23x24, one fill path). -->
+      <div class="rail-logo" title="Chatly"><svg viewBox="0 0 23 24" fill="none"><path fill="#fff" d="M14.823 12.494c-1.83 1.05-2.53 2.58-2.745 3.145a.09.09 0 0 1-.168.004c-1.15-2.607-2.9-3.351-3.536-3.568a.09.09 0 0 1-.007-.17c2.58-1.14 3.344-2.884 3.56-3.52a.09.09 0 0 1 .17-.006c.375.908.955 2.161 2.732 3.14.4.22.897.15 1.22-.173l1.746-1.745 4.26-4.26a.18.18 0 0 0 0-.258l-3.137-3.136a.18.18 0 0 0-.258 0l-4.103 4.104a.09.09 0 0 1-.156-.064V.182c0-.1-.082-.182-.183-.182H9.782c-.1 0-.182.081-.182.182v5.805a.09.09 0 0 1-.155.064L5.34 1.947a.18.18 0 0 0-.257 0L1.947 5.083a.18.18 0 0 0 0 .257L6.05 9.444a.09.09 0 0 1-.064.156H.182c-.1 0-.182.081-.182.182v4.436c0 .1.081.182.182.182h5.804a.09.09 0 0 1 .064.155L1.946 18.66a.18.18 0 0 0 0 .258l3.136 3.136a.18.18 0 0 0 .258 0l4.104-4.104a.09.09 0 0 1 .155.064v5.805c0 .1.082.182.182.182h4.436a.18.18 0 0 0 .182-.182v-5.804a.09.09 0 0 1 .156-.064l4.104 4.104a.18.18 0 0 0 .257 0l3.137-3.137a.18.18 0 0 0 0-.258l-4.259-4.26-1.74-1.74a1.024 1.024 0 0 0-1.232-.167"/></svg></div>
+      <button class="rail-btn plat active" title="Chatly"><span class="rail-dot"></span></button>
+      <!-- chatly-web packages/icons/src/edit/index.tsx (viewBox 14) -->
+      <button class="rail-btn" title="New"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.628 1.75H4.541c-1.714 0-2.789 1.214-2.789 2.932v4.636c0 1.718 1.07 2.932 2.789 2.932h4.922c1.72 0 2.79-1.214 2.79-2.932v-2.09M9.706 2.285c.591-.66 1.28-.21 1.79.246.509.457 1.032 1.091.44 1.751L7.935 8.587c-.18.201-.433.321-.702.335l-1.352.069a.337.337 0 0 1-.353-.316l-.08-1.352a1 1 0 0 1 .256-.733z"/></svg></button>
+      <button class="rail-btn" title="Work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+      <!-- chatly-web packages/icons/src/clock/index.tsx (viewBox 24) -->
+      <button class="rail-btn" title="Schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.154V12h3.461M3.69 8.538A9.003 9.003 0 0 1 21 12a9 9 0 0 1-17.76 2.077m-.24-9v3.461h3.462"/></svg></button>
+      <div class="rail-gap"></div>
+      <!-- chatly-web packages/icons/src/message-circle/index.tsx (viewBox 16) -->
+      <button class="rail-btn" title="Messages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 14 1.267-3.8A5.667 5.667 0 1 1 5.8 12.732L2 13.999Z"/></svg></button>
+      <!-- chatly-web packages/icons/src/phone/index.tsx (viewBox 20) -->
+      <button class="rail-btn" title="Calls"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18.333 14.1v2.5a1.667 1.667 0 0 1-1.816 1.667 16.492 16.492 0 0 1-7.192-2.559 16.252 16.252 0 0 1-5-5 16.492 16.492 0 0 1-2.558-7.225 1.666 1.666 0 0 1 1.658-1.816h2.5A1.667 1.667 0 0 1 7.592 3.1c.105.8.3 1.586.583 2.342A1.667 1.667 0 0 1 7.8 7.2L6.742 8.258a13.334 13.334 0 0 0 5 5L12.8 12.2a1.667 1.667 0 0 1 1.758-.375c.756.282 1.542.478 2.342.583a1.666 1.666 0 0 1 1.433 1.692Z"/></svg></button>
+      <div class="rail-spacer"></div>
+      <div class="rail-avatar" title="Hamza">H</div>
+    </aside>
+
+    <!-- middle chat column -->
+    <section class="chat" data-theme="light">
+      <header class="chat-top">
+        <button class="ct-icon" title="More">···</button>
+        <button class="ct-pill"><span class="x">✕</span> Gallery</button>
+        <button class="ct-pill">New chat</button>
+        <button class="ct-pill" data-app="ai" data-app-tab="files">Assets</button>
+      </header>
+      <div class="chat-body" id="chat-body">
+        <div class="hero" id="hero">
+          <h2 id="hero-title">Hey there, what do you want to work on?</h2>
+        </div>
+      </div>
+      <div class="prompt-wrap">
+        <div class="mention" id="mention" hidden></div>
+        <div class="prompt-box">
+          <input id="prompt-input" placeholder="Ask anything ..." autocomplete="off" />
+          <div class="prompt-actions">
+            <button class="pa-plus" title="Attach" aria-label="Attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+            <div class="pa-right">
+              <button class="pa-model">Ultra <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+              <span class="pa-send-wrap"><i class="sb-halo" aria-hidden="true"></i><i class="sb-disc" aria-hidden="true"></i><i class="sb-spot" aria-hidden="true"></i><i class="sb-spot sb-spot-2" aria-hidden="true"></i><button class="pa-mic" id="prompt-send" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button></span>
+            </div>
+          </div>
+        </div>
+        <p class="chat-foot">Chatly can make mistakes. Check important info.</p>
+      </div>
+    </section>
+
+    <!-- split divider: drag to resize the artifact panel -->
+    <div class="split" id="split" title="Drag to resize"><i></i></div>
+
+    <!-- right artifact: the cloud computer, as a desktop OS.
+         chatly frame: 16px grey gutter around a white 16px-radius card. -->
+    <section class="os" data-theme="light">
+     <div class="os-card is-home">
+      <div class="os-menubar">
+        <div class="lights">
+          <span class="l r" data-app-close title="Close app"><svg viewBox="0 0 8 8" fill="none"><path d="M1.67 6.33L6.33 1.67M1.67 1.67L6.33 6.33" stroke="#A2191F" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+          <span class="l y" title="Minimize"><svg viewBox="0 0 8 8" fill="none"><path d="M1.67 4H6.33" stroke="#684E00" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+          <span class="l g" title="Maximize"><svg viewBox="0 0 8 8" fill="none" style="transform:rotate(-90deg)"><path d="M3.33 3.33L1.33 1.33M1.33 3.11V1.33H3.11M4.67 4.67L6.67 6.67M6.67 4.89V6.67H4.89" stroke="#0E6027" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="os-title" id="os-title">Computer OS</div>
+        <nav class="win-tabs" id="nav" hidden>
+          <button data-tab="home" class="active">Home</button>
+          <button data-tab="tasks">Tasks</button>
+          <button data-tab="files">Files</button>
+          <button data-tab="hire">Hire</button>
+          <button data-tab="agents">Marketplace</button>
+          <button data-tab="configure">Configure</button>
+        </nav>
+        <div class="os-right"><span class="conn" id="conn" hidden><span class="cdot off"></span> connecting…</span><span class="os-clock clock"></span></div>
+      </div>
+      <div class="os-desktop">
+        <!-- chatly home surface: welcome heading + glass suggestion cards -->
+        <div class="os-home" id="oshome">
+          <h2 class="oh-title">Welcome back <span id="welcome-name">there</span></h2>
+          <div class="oh-grid">
+            <button class="oh-card" data-app="ai" title="Open Foreman"><span class="oh-ico" style="background:#0088ff"><svg viewBox="0 0 24 24" fill="none"><line x1="12" y1="10.2" x2="5.5" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="10.2" x2="12" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="10.2" x2="18.5" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="3" fill="#fff"/><circle cx="5.5" cy="18" r="2.2" fill="#fff"/><circle cx="12" cy="18" r="2.2" fill="#fff"/><circle cx="18.5" cy="18" r="2.2" fill="#fff"/></svg></span><span class="oh-label">Open Foreman — your agent team</span><span class="oh-chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+            <button class="oh-card" data-app="ai" data-app-tab="tasks" title="See the board"><span class="oh-ico" style="background:#f4b70a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="4" y="4" width="6" height="16" rx="1.5"/><rect x="14" y="4" width="6" height="10" rx="1.5"/></svg></span><span class="oh-label">See what your agents are working on</span><span class="oh-chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+            <button class="oh-card" data-app="ai" data-app-tab="files" title="Browse files"><span class="oh-ico" style="background:#4e8df5"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span><span class="oh-label">Browse files your team delivered</span><span class="oh-chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+            <button class="oh-card" data-app="store" title="App Store"><span class="oh-ico" style="background:#6b7280"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><span class="oh-label">Add apps from the App Store</span><span class="oh-chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+          </div>
+        </div>
+
+        <!-- App Store overlay -->
+        <div class="appstore" id="appstore" hidden>
+         <div class="as-card">
+          <div class="as-head"><b>App Store</b><button class="as-close" data-store-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <label class="as-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg><input id="as-q" type="text" placeholder="Search apps" autocomplete="off"></label>
+          <div class="as-grid">
+            <div class="as-app"><span class="da-ico ai"><svg viewBox="0 0 24 24" fill="none"><line x1="12" y1="10.2" x2="5.5" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="10.2" x2="12" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="10.2" x2="18.5" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="3" fill="#fff"/><circle cx="5.5" cy="18" r="2.2" fill="#fff"/><circle cx="12" cy="18" r="2.2" fill="#fff"/><circle cx="18.5" cy="18" r="2.2" fill="#fff"/></svg></span><span class="as-name">Foreman</span><button class="as-open" data-app="ai">Open</button></div>
+            <!-- App tiles: glyph geometry verbatim from chatly-web icons, on the
+                 tile colours chatly uses for the same concept in its dock
+                 (interface-dock/constants: file #1567ff, code #ededed,
+                 image #dd1af3, slides #f4b70a). -->
+            <div class="as-app"><span class="da-ico" style="background:#1567ff"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M3.333 3H6l2 2h4.667A1.333 1.333 0 0 1 14 6.333v5.334A1.334 1.334 0 0 1 12.667 13H3.333A1.334 1.334 0 0 1 2 11.667V4.333A1.333 1.333 0 0 1 3.333 3"/></svg></span><span class="as-name">Files</span><button class="as-open" data-app="ai" data-app-tab="files">Open</button></div>
+            <div class="as-app soon"><span class="da-ico" style="background:#ededed"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-linecap="round" stroke-linejoin="round"><path d="m5 16.375 5.25-5.25L5 5.875m7 12.25h7"/></svg></span><span class="as-name">Terminal</span><span class="as-soon">Soon</span></div>
+            <div class="as-app soon"><span class="da-ico" style="background:#00c7ea"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 0 9-9m-9 9a9 9 0 0 1-9-9m9 9a15.54 15.54 0 0 0 3.461-9A15.54 15.54 0 0 0 12 3m0 18a15.54 15.54 0 0 1-3.462-9A15.54 15.54 0 0 1 12 3m9 9a9 9 0 0 0-9-9m9 9H3m9-9a9 9 0 0 0-9 9"/></svg></span><span class="as-name">Browser</span><span class="as-soon">Soon</span></div>
+            <div class="as-app soon"><span class="da-ico" style="background:#dd1af3"><svg viewBox="0 0 16 16" fill="none"><path fill="#fff" fill-rule="evenodd" d="M5.063 6.805c0-.765.622-1.388 1.387-1.388a1.389 1.389 0 0 1 0 2.775 1.39 1.39 0 0 1-1.387-1.387m1.548 3.893c1.438-1.729 4.257-2.605 6.474-2.646a.17.17 0 0 0 .165-.168V5.802c0-1.826-1.174-3.052-2.922-3.052H5.667c-1.744 0-2.917 1.226-2.917 3.052v4.395c0 1.762 1.184 2.967 2.883 3.049.1.004.176-.082.17-.181-.053-.863.218-1.659.808-2.367" clip-rule="evenodd"/><path fill="#fff" fill-rule="evenodd" d="M7.248 11.228c-.49.588-.561 1.15-.6 1.848a.165.165 0 0 0 .165.174h3.515c1.748 0 2.922-1.227 2.922-3.053V9.053a.164.164 0 0 0-.176-.164c-2.098.164-4.66.938-5.826 2.34" clip-rule="evenodd"/></svg></span><span class="as-name">Image Canvas</span><span class="as-soon">Soon</span></div>
+            <div class="as-app soon"><span class="da-ico" style="background:#f4b70a"><svg viewBox="0 0 24 24" fill="none"><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M5.4375 4.5C4.91973 4.5 4.5 4.91973 4.5 5.4375V18.5625C4.5 19.0803 4.91973 19.5 5.4375 19.5H18.5625C19.0803 19.5 19.5 19.0803 19.5 18.5625V5.4375C19.5 4.91973 19.0803 4.5 18.5625 4.5H5.4375ZM17.625 8.71875H6.375V15.2812H17.625V8.71875Z"/></svg></span><span class="as-name">Slides</span><span class="as-soon">Soon</span></div>
+            <p class="as-empty" hidden>No apps match your search</p>
+          </div>
+         </div>
+        </div>
+
+        <!-- Foreman app: fills the artifact, no inner window chrome -->
+        <div class="os-app" id="appwin" hidden>
+          <main class="win-body" id="view"></main>
+        </div>
+      </div>
+
+      <!-- dock: chatly hover-expanded glass pill + pin notch -->
+      <div class="os-dock-wrap" id="dockwrap">
+        <div class="os-dock" id="dock">
+          <button class="dock-app" data-app-close data-tip="Home"><span class="dk-ico" style="background:#248eff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></svg></span></button>
+          <!-- chatly-web packages/icons/src/folder-closed-icon (viewBox 16) -->
+          <button class="dock-app" data-app="ai" data-app-tab="files" data-tip="All files"><span class="dk-ico" style="background:#248eff"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.333 3H6l2 2h4.667A1.333 1.333 0 0 1 14 6.333v5.334A1.334 1.334 0 0 1 12.667 13H3.333A1.334 1.334 0 0 1 2 11.667V4.333A1.333 1.333 0 0 1 3.333 3"/></svg></span></button>
+          <button class="dock-app dock-foreman" data-app="ai" data-tip="Foreman"><span class="dk-ico" style="background:#0088ff"><svg viewBox="0 0 24 24" fill="none"><line x1="12" y1="10.2" x2="5.5" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="10.2" x2="12" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="10.2" x2="18.5" y2="15.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="3" fill="#fff"/><circle cx="5.5" cy="18" r="2.2" fill="#fff"/><circle cx="12" cy="18" r="2.2" fill="#fff"/><circle cx="18.5" cy="18" r="2.2" fill="#fff"/></svg></span><span class="dk-badge" id="dock-badge" hidden></span><i class="dk-dot"></i></button>
+          <span class="dock-sep"></span>
+          <!-- chatly's launcher tile is a plus; geometry from packages/icons/src/plus (viewBox 18) -->
+          <button class="dock-app" data-app="store" data-tip="App Store"><span class="dk-ico plus"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 9h10.5M9 3.75v10.5"/></svg></span></button>
+        </div>
+        <button class="dock-notch" id="docknotch" title="Pin dock open"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></i></button>
+      </div>
+     </div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer"></aside>
+  <script src="./files_variants/v11.js"></script>
+  <script src="./onboarding_variants/common.js"></script>
+  <script src="./onboarding_variants/v1.js"></script>
+  <script src="./onboarding_variants/v2.js"></script>
+  <script src="./onboarding_variants/v3.js"></script>
+  <script src="./onboarding_variants/v4.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
